@@ -47,13 +47,20 @@ paths:
 - **Why:** Robolectric builds an application per test method, but the Room DB and the DataStore delegate are process-wide. The fire-and-forget launch raced test fixtures and rewrote `wateringBaseIntervalDays`.
 - **Two routes select it; the class name is load-bearing.**
   - Robolectric resolves `Test` + the manifest application's simple name before the manifest class.
-  - `app/src/test/resources/robolectric.properties` registers it explicitly.
+  - `app/src/test/resources/robolectric.properties` registers it explicitly (the same file also holds `sdk=33`, below).
   - Rename the class and you silently lose the first route, so keep the file in step.
 - **Rules:**
   - New app-start work goes inside `launchAppStartWork()` and gets its own direct test.
   - Never `@Config(application = YaptApplication::class)`.
   - A test needing app-start behaviour calls the underlying function.
   - `TestYaptApplicationTest` guards which application is instantiated.
+
+## Robolectric SDK and offline jar (#1064, technical ADR-0046)
+- **One SDK:** `robolectric.properties` sets `sdk=33`, so every Robolectric class runs on API 33 and the suite needs a single `android-all-instrumented` jar. The 67 `@Config(sdk = [33])` annotations are redundant but kept.
+- **Offline:** Robolectric never downloads at test time. `app/build.gradle.kts` resolves `org.robolectric:android-all-instrumented:<robolectricAndroidAllVersion>` through the non-transitive `robolectricAndroidAll` configuration, `syncRobolectricAndroidAll` copies it to `app/build/robolectric-android-all`, and every `Test` task (debug and release) depends on that task and gets `-Drobolectric.offline=true -Drobolectric.dependency.dir=<that dir>` through a `CommandLineArgumentProvider`. The jar rides Gradle's dependency cache (retries, `setup-gradle`). Tests stay non-cacheable (technical ADR-0039).
+- **Failure modes:** a jar Gradle can't download fails the build at `syncRobolectricAndroidAll`; a jar Robolectric wants but the directory lacks fails the test with `Path is not a file: …/android-all-instrumented-<ver>.jar`. Neither falls back to Maven Central.
+- **Bump checklist (Robolectric upgrade, e.g. #1048):** change `org.robolectric:robolectric` and `robolectricAndroidAllVersion` together (the API 33 `android-all-instrumented` version of the new release; a failing run names the exact jar), run a full `testDebugUnitTest`, and check `app/build/robolectric-android-all` holds that jar. Dependabot can't bump the `val`.
+- **A class on another SDK** pins `@Config(sdk = …)` and must add that jar to `robolectricAndroidAll`, or it fails loudly.
 
 ## Pre-push gate and fast iteration (#684, #807)
 - **Before every push that opens or updates a PR, fix rounds included:** `./gradlew detekt lintDebug compileDebugKotlin compileDebugUnitTestKotlin compileDebugAndroidTestKotlin` must pass. `AGENTS.md` and `.claude/agents/implementer.md` carry the same gate verbatim (this file doesn't load for Kotlin-only changes).
