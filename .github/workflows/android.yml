@@ -75,6 +75,7 @@ jobs:
               # A change to this workflow (e.g. the instrumented job itself) is exercised on its PR (#952).
               - '.github/workflows/android.yml'
               - 'scripts/ci-background-build.sh'
+              - 'scripts/ci-clear-system-dialogs.sh'
 
   test:
     name: Unit Tests & Lint
@@ -215,7 +216,7 @@ jobs:
           api-level: 35
           arch: x86_64
           # The runner executes each script line as its own command, so this stays one line.
-          script: scripts/ci-background-build.sh wait && gradle connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=${{ strategy.job-total }} -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.shard }}
+          script: scripts/ci-background-build.sh wait && scripts/ci-clear-system-dialogs.sh && gradle connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=${{ strategy.job-total }} -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.shard }}
 
       - name: Upload instrumented test results
         if: always()
