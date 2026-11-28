@@ -19,7 +19,7 @@ object WhatsNewContent {
                 "rare settings sit under More options",
             "Add Plant has short intros, and the rarer settings have an (i) icon that explains them",
             "The Water tab's card keeps the basics up front; strength and dormancy sit under More options inside it",
-            "\"Why this date?\" is now \"Schedule details\", opened with the > in the Water tab's card",
+            "\"Why this date?\" is now \"Schedule details\"; tap the > on the Water tab's card to open it",
             "The Care tab is now Home, with a house icon, and a plant's Home tab is now Overview"
         ),
         added = listOf(

@@ -68,7 +68,7 @@ class PlantDetailWateringIntervalTest {
         )
     }
 
-    private fun SemanticsNodeInteraction.assertIsWhyThisDateButton() {
+    private fun SemanticsNodeInteraction.assertOpensScheduleDetails() {
         val clickLabel = InstrumentationRegistry.getInstrumentation().targetContext
             .getString(R.string.watering_explanation_click_label)
         assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
@@ -123,7 +123,7 @@ class PlantDetailWateringIntervalTest {
 
         val line = composeTestRule.onNodeWithText("💧 Every 9 days · winter (base 8d)")
         line.assertHasClickAction()
-        line.assertIsWhyThisDateButton()
+        line.assertOpensScheduleDetails()
     }
 
     @Test
@@ -221,7 +221,7 @@ class PlantDetailWateringIntervalTest {
 
         val line = composeTestRule.onNodeWithText("Adjusted for winter · base 8 days")
         line.assertHasClickAction()
-        line.assertIsWhyThisDateButton()
+        line.assertOpensScheduleDetails()
     }
 
     @Test
