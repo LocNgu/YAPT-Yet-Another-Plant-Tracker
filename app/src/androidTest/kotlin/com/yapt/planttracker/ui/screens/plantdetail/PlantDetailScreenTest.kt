@@ -145,7 +145,7 @@ class PlantDetailScreenTest {
 
     /**
      * The tabbed Water layout, where the seasonal-curve preview chart (#579) and "Pin interval"
-     * switch (#578) always render (seasonal watering graduated, #656) alongside the "Why this date?"
+     * switch (#578) always render (seasonal watering graduated, #656) alongside the explanation
      * sheet entry point.
      */
     private val mockDataStoreWithSeasonal: DataStore<Preferences> = mockk<DataStore<Preferences>>().also {
@@ -3771,7 +3771,7 @@ class PlantDetailScreenTest {
     }
 
     /**
-     * "Why this date?" sheet (#572): confidence renders as a labelled indicator — the dots are
+     * Explanation sheet (#572): confidence renders as a labelled indicator — the dots are
      * decorative, the bucket label ("Dialed in") is the accessible content. Asserts the label text
      * appears, never the dot topology, per #420.
      */
@@ -3893,7 +3893,7 @@ class PlantDetailScreenTest {
     }
 
     /**
-     * The "Why this date?" sheet's display-only mirror of the reschedule delta chip (#630) — same
+     * The explanation sheet's display-only mirror of the reschedule delta chip (#630) — same
      * wording, no tap action of its own (the chip outside the sheet is the only actionable UI).
      */
     @Test

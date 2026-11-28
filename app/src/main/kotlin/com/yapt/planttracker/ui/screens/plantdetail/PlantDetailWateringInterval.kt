@@ -25,7 +25,7 @@ import com.yapt.planttracker.ui.util.sentenceLabelRes
  * live interval, never `Plant.wateringIntervalDays`. Hidden until [status] has loaded, so a stale or
  * missing status can neither flash the ordinary form on a dormant plant nor the reverse.
  * [dormantWateringIntervalDays] is only read in `DORMANT_CADENCE`. [onWhyThisDate] is non-null only when
- * the "Why this date?" sheet has a date to explain, which makes the line tappable; `DORMANT_SUSPENDED`
+ * the explanation sheet has a date to explain, which makes the line tappable; `DORMANT_SUSPENDED`
  * ("Dormant") stays plain text because there is no schedule to explain.
  */
 @Composable
@@ -79,7 +79,7 @@ internal fun WateringHeroLine(
 /**
  * The "Adjusted for winter · base 8 days" line in the Water-tab interval card (#927). Rendered only
  * while the ordinary schedule is the active one (`NORMAL`); [onWhyThisDate] is non-null only when the
- * "Why this date?" sheet has a date to explain, which is what makes the line tappable.
+ * explanation sheet has a date to explain, which is what makes the line tappable.
  */
 @Composable
 internal fun WateringSeasonalAdjustmentLine(

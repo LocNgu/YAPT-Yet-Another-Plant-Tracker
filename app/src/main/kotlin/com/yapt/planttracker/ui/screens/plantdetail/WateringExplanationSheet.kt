@@ -36,8 +36,8 @@ import com.yapt.planttracker.ui.util.relativeDateText
 import com.yapt.planttracker.util.DateUtils
 
 /**
- * "Why this date?" (#572) — every row is a stored value or a single multiplication from
- * [WateringExplanation], never re-derived here.
+ * "How the next watering is calculated", formerly "Why this date?" (#572, #1038) — every row is a
+ * stored value or a single multiplication from [WateringExplanation], never re-derived here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
