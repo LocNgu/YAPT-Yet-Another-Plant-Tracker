@@ -225,7 +225,7 @@ dependencies {
     // its API 33 android-all-instrumented version (a failing offline run names the jar it wants), then check
     // build/robolectric-android-all holds it (technical ADR-0046, rules/ci-build.md).
     val robolectricAndroidAllVersion = "13-robolectric-9030017-i7"
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     robolectricAndroidAll("org.robolectric:android-all-instrumented:$robolectricAndroidAllVersion")
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("androidx.work:work-testing:2.12.0")
