@@ -18,7 +18,8 @@ object WhatsNewContent {
             "Adding a plant now takes four short steps: name, photo, care, review; " +
                 "rare settings sit under More options",
             "Add Plant has short intros, and the rarer settings have an (i) icon that explains them",
-            "The Water tab keeps the basics up front; strength and dormancy are under More options",
+            "The Water tab's card keeps the basics up front; strength and dormancy sit under More options inside it",
+            "\"Why this date?\" is now \"How the next watering is calculated\" and shows once on the Water tab",
             "The Care tab is now Home, with a house icon, and a plant's Home tab is now Overview"
         ),
         added = listOf(

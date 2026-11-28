@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.yapt.planttracker.R
 import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.PlantCareStatus
 import com.yapt.planttracker.domain.model.WateringScheduleMode
@@ -67,10 +69,12 @@ class PlantDetailWateringIntervalTest {
     }
 
     private fun SemanticsNodeInteraction.assertIsWhyThisDateButton() {
+        val clickLabel = InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(R.string.why_this_date_button)
         assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         assert(
-            SemanticsMatcher("click label is \"Why this date?\"") {
-                it.config.getOrNull(SemanticsActions.OnClick)?.label == "Why this date?"
+            SemanticsMatcher("click label is \"$clickLabel\"") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == clickLabel
             }
         )
     }

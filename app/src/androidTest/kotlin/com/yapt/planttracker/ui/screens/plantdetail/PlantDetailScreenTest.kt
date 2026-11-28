@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -3811,11 +3812,12 @@ class PlantDetailScreenTest {
 
     /**
      * #510: the Water tab's interval card carries a confidence row for any non-null level — the
-     * level label (shared with the sheet), a caption and a "Why?" that opens the sheet. Asserts
-     * text, content description and the click outcome only (#420).
+     * level label (shared with the sheet) and a caption. Since #1038 the row is display only; the
+     * card's single explanation button opens the sheet. Asserts text, content description and
+     * actionability only (#420).
      */
     @Test
-    fun waterTab_confidenceRow_showsLevel_andOpensWhyThisDate() {
+    fun waterTab_confidenceRow_showsLevel_andTheCardButtonOpensTheSheet() {
         val plant = Plant(
             id = 83L,
             name = "Calathea",
@@ -3847,7 +3849,13 @@ class PlantDetailScreenTest {
             context.getString(R.string.cd_watering_confidence_level, level)
         ).assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG).assertHasClickAction().performClick()
+        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG).assertHasNoClickAction()
+
+        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
+            .performScrollToNode(hasText(context.getString(R.string.why_this_date_button)))
+        composeTestRule.onNodeWithText(context.getString(R.string.why_this_date_button))
+            .assertHasClickAction()
+            .performClick()
         composeTestRule.onNodeWithTag("watering_explanation_sheet").assertIsDisplayed()
     }
 
@@ -3874,7 +3882,7 @@ class PlantDetailScreenTest {
         }
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        // The "Why this date?" button closes the same interval card, so the card is composed here.
+        // The explanation button sits in the same interval card, so the card is composed here.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
             .performScrollToNode(hasTestTag("why_this_date_button"))
         composeTestRule.onNodeWithTag("why_this_date_button").assertIsDisplayed()

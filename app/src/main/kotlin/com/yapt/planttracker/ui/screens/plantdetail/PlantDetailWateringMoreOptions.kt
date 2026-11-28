@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,11 +51,15 @@ internal data class WateringMoreOptionsActions(
     val onWindowChange: (Int?, Int?, Int?) -> Unit
 )
 
-/** Collapsed-by-default section below the Water card (#1038, product ADR-0088). */
+/**
+ * Collapsed-by-default section at the bottom of the Water tab's interval card (#1038, product
+ * ADR-0090). It sits in the card's padded column, so it adds no horizontal padding of its own.
+ */
 @Composable
 internal fun WateringMoreOptionsSection(
     state: WateringMoreOptionsState,
-    actions: WateringMoreOptionsActions
+    actions: WateringMoreOptionsActions,
+    modifier: Modifier = Modifier
 ) {
     val plant = state.plant
     val wateringOn = plant?.wateringIntervalDays != null
@@ -69,46 +74,60 @@ internal fun WateringMoreOptionsSection(
         }
     )
     val summary = joinWateringSummary(wateringOptionChanges(values).map { wateringChangeText(it) })
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         WateringMoreOptionsHeader(state.expanded, summary, actions.onToggle)
         if (state.expanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (wateringOn) {
-                    WateringStrengthSetting(
-                        mode = checkNotNull(values.strengthMode),
-                        customStrength = plant?.wateringAmplitudeOverride,
-                        callbacks = WateringStrengthCallbacks(
-                            onSelectAppDefault = { actions.onStrengthChange(false, null) },
-                            onSelectCustom = { actions.onStrengthChange(false, it) },
-                            onSelectPin = { actions.onStrengthChange(true, null) }
-                        ),
-                        showInfo = true
-                    )
-                }
-                DormancyWindowSetting(
-                    startMonth = plant?.dormancyStartMonth,
-                    endMonth = plant?.dormancyEndMonth,
-                    dormantWateringIntervalDays = plant?.dormantWateringIntervalDays,
-                    showInfo = true,
-                    onWindowChange = actions.onWindowChange
+            WateringMoreOptionsContent(state, actions, values.strengthMode)
+        }
+    }
+}
+
+/** The expanded settings; [strengthMode] is `null` while the watering schedule is off. */
+@Composable
+private fun WateringMoreOptionsContent(
+    state: WateringMoreOptionsState,
+    actions: WateringMoreOptionsActions,
+    strengthMode: WateringStrengthMode?
+) {
+    val plant = state.plant
+    Column(
+        modifier = Modifier.padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (strengthMode != null) {
+            WateringStrengthSetting(
+                mode = strengthMode,
+                customStrength = plant?.wateringAmplitudeOverride,
+                callbacks = WateringStrengthCallbacks(
+                    onSelectAppDefault = { actions.onStrengthChange(false, null) },
+                    onSelectCustom = { actions.onStrengthChange(false, it) },
+                    onSelectPin = { actions.onStrengthChange(true, null) }
+                ),
+                showInfo = true
+            )
+        }
+        DormancyWindowSetting(
+            startMonth = plant?.dormancyStartMonth,
+            endMonth = plant?.dormancyEndMonth,
+            dormantWateringIntervalDays = plant?.dormantWateringIntervalDays,
+            showInfo = true,
+            onWindowChange = actions.onWindowChange
+        )
+        if (plant?.wateringIntervalDays != null) {
+            val hemisphere = remember { SeasonalWatering.currentHemisphere() }
+            SeasonalWateringCurveChart(
+                amplitude = resolveWateringAmplitude(
+                    pinned = false,
+                    override = plant.wateringAmplitudeOverride,
+                    globalAmplitude = state.globalAmplitude
+                ),
+                hemisphere = hemisphere,
+                plantContext = SeasonalCurvePlantContext(
+                    isPinned = plant.pinIntervalToBase,
+                    baseIntervalDays = plant.wateringBaseIntervalDays ?: plant.wateringIntervalDays.toDouble(),
                 )
-                if (wateringOn) {
-                    val hemisphere = remember { SeasonalWatering.currentHemisphere() }
-                    SeasonalWateringCurveChart(
-                        amplitude = resolveWateringAmplitude(
-                            pinned = false,
-                            override = plant?.wateringAmplitudeOverride,
-                            globalAmplitude = state.globalAmplitude
-                        ),
-                        hemisphere = hemisphere,
-                        plantContext = SeasonalCurvePlantContext(
-                            isPinned = plant?.pinIntervalToBase == true,
-                            baseIntervalDays = plant?.wateringBaseIntervalDays
-                                ?: plant?.wateringIntervalDays?.toDouble(),
-                        )
-                    )
-                }
-            }
+            )
         }
     }
 }

@@ -903,16 +903,9 @@ fun PlantDetailScreen(
                                         }
                                     ) {
                                         // Directly under the slider (#510); `extra` also renders with the
-                                        // schedule off, so gate it like the pin row below.
+                                        // schedule off, so gate it on the schedule.
                                         if (plant?.wateringIntervalDays != null) {
-                                            WateringConfidenceRow(
-                                                score = plant?.wateringConfidence,
-                                                onWhyThisDate = if (careStatus?.computedNextWateringDueAt != null) {
-                                                    { showWateringExplanationSheet = true }
-                                                } else {
-                                                    null
-                                                }
-                                            )
+                                            WateringConfidenceRow(score = plant?.wateringConfidence)
                                         }
                                         if (careStatus?.computedNextWateringDueAt != null) {
                                             TextButton(
@@ -924,22 +917,21 @@ fun PlantDetailScreen(
                                                 Text(stringResource(R.string.why_this_date_button))
                                             }
                                         }
-                                    }
-                                    Spacer(Modifier.height(8.dp))
-                                }
-                                item {
-                                    WateringMoreOptionsSection(
-                                        state = WateringMoreOptionsState(
-                                            plant = plant,
-                                            globalAmplitude = seasonalAmplitudeValue,
-                                            expanded = isWateringMoreOptionsExpanded
-                                        ),
-                                        actions = WateringMoreOptionsActions(
-                                            onToggle = { isWateringMoreOptionsExpanded = it },
-                                            onStrengthChange = viewModel::setWateringStrength,
-                                            onWindowChange = viewModel::setDormancyWindow
+                                        // Last in the card, with the schedule on or off (dormancy shows either
+                                        // way); #1038, product ADR-0090.
+                                        WateringMoreOptionsSection(
+                                            state = WateringMoreOptionsState(
+                                                plant = plant,
+                                                globalAmplitude = seasonalAmplitudeValue,
+                                                expanded = isWateringMoreOptionsExpanded
+                                            ),
+                                            actions = WateringMoreOptionsActions(
+                                                onToggle = { isWateringMoreOptionsExpanded = it },
+                                                onStrengthChange = viewModel::setWateringStrength,
+                                                onWindowChange = viewModel::setDormancyWindow
+                                            )
                                         )
-                                    )
+                                    }
                                     Spacer(Modifier.height(16.dp))
                                 }
                             }
