@@ -70,7 +70,7 @@ class PlantDetailWateringIntervalTest {
 
     private fun SemanticsNodeInteraction.assertIsWhyThisDateButton() {
         val clickLabel = InstrumentationRegistry.getInstrumentation().targetContext
-            .getString(R.string.why_this_date_button)
+            .getString(R.string.watering_explanation_click_label)
         assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         assert(
             SemanticsMatcher("click label is \"$clickLabel\"") {

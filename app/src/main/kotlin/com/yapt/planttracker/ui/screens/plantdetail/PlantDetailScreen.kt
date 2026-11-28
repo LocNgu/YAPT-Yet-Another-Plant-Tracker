@@ -904,18 +904,16 @@ fun PlantDetailScreen(
                                     ) {
                                         // Directly under the slider (#510); `extra` also renders with the
                                         // schedule off, so gate it on the schedule.
+                                        // Its trailing ">" is the card's only way into the sheet (#1038).
                                         if (plant?.wateringIntervalDays != null) {
-                                            WateringConfidenceRow(score = plant?.wateringConfidence)
-                                        }
-                                        if (careStatus?.computedNextWateringDueAt != null) {
-                                            TextButton(
-                                                onClick = { showWateringExplanationSheet = true },
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .testTag("why_this_date_button")
-                                            ) {
-                                                Text(stringResource(R.string.why_this_date_button))
-                                            }
+                                            WateringConfidenceRow(
+                                                score = plant?.wateringConfidence,
+                                                onOpenExplanation = if (careStatus?.computedNextWateringDueAt != null) {
+                                                    { showWateringExplanationSheet = true }
+                                                } else {
+                                                    null
+                                                }
+                                            )
                                         }
                                         // Last in the card, with the schedule on or off (dormancy shows either
                                         // way); #1038, product ADR-0090.

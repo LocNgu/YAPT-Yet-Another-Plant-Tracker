@@ -1,6 +1,7 @@
 package com.yapt.planttracker.ui.screens.plantdetail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -35,13 +40,14 @@ private const val CONFIDENCE_BAR_COUNT = 5
 /**
  * The Water tab's confidence row inside the watering-interval card (#510): a decorative five-bar
  * meter, the level label (the accessible content, "Confidence: Getting there") and a one-line
- * caption. Display only: the card's explanation button right below it opens the sheet, so the row
- * has no tap target of its own (#1038). Renders nothing for a never-adapted plant ([score] `null`),
- * never a false "Still learning".
+ * caption. While [onOpenExplanation] is non-null the whole row is the card's only way into the
+ * "Schedule details" sheet, marked by a trailing ">" and no text (#1038). Renders nothing for a
+ * never-adapted plant ([score] `null`), never a false "Still learning".
  */
 @Composable
 internal fun WateringConfidenceRow(
     score: Int?,
+    onOpenExplanation: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val level = WateringConfidenceLevel.fromScoreOrNull(score) ?: return
@@ -55,6 +61,17 @@ internal fun WateringConfidenceRow(
         val rowModifier = Modifier
             .fillMaxWidth()
             .testTag(WATERING_CONFIDENCE_ROW_TEST_TAG)
+            .let {
+                if (onOpenExplanation != null) {
+                    it.clickable(
+                        onClickLabel = stringResource(R.string.watering_explanation_click_label),
+                        role = Role.Button,
+                        onClick = onOpenExplanation
+                    )
+                } else {
+                    it
+                }
+            }
             .padding(vertical = 8.dp)
         Row(modifier = rowModifier, verticalAlignment = Alignment.CenterVertically) {
             ConfidenceBars(filled = (score ?: 0).coerceIn(0, CONFIDENCE_BAR_COUNT))
@@ -70,6 +87,15 @@ internal fun WateringConfidenceRow(
                     text = stringResource(R.string.watering_confidence_row_caption),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (onOpenExplanation != null) {
+                Spacer(Modifier.width(8.dp))
+                // Decorative: the row's click label says where it goes.
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

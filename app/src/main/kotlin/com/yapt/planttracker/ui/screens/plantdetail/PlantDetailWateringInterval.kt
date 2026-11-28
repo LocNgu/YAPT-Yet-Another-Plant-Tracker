@@ -60,7 +60,7 @@ internal fun WateringHeroLine(
         val lineModifier = if (onTap != null) {
             modifier
                 .clickable(
-                    onClickLabel = stringResource(R.string.why_this_date_button),
+                    onClickLabel = stringResource(R.string.watering_explanation_click_label),
                     role = Role.Button,
                     onClick = onTap
                 )
@@ -99,7 +99,7 @@ internal fun WateringSeasonalAdjustmentLine(
     val lineModifier = modifier.fillMaxWidth().let {
         if (onWhyThisDate != null) {
             it.clickable(
-                onClickLabel = stringResource(R.string.why_this_date_button),
+                onClickLabel = stringResource(R.string.watering_explanation_click_label),
                 role = Role.Button,
                 onClick = onWhyThisDate
             )

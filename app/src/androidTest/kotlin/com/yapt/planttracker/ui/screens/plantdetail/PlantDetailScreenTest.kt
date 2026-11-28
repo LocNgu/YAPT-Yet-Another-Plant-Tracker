@@ -1,13 +1,13 @@
 package com.yapt.planttracker.ui.screens.plantdetail
 
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -695,10 +695,10 @@ class PlantDetailScreenTest {
             .performScrollToNode(hasContentDescription("Reschedule watering"))
         // performScrollToNode's minimal-scroll lands the row flush against the bottom-edge FAB —
         // scrolling only as far as the interval label right below it isn't enough margin to clear
-        // the FAB's reach. "why_this_date_button" sits further down (past the label + slider), which
+        // the FAB's reach. The More options header sits further down (the card's last row), which
         // is enough real scroll distance to bring Reschedule to rest mid-viewport instead of flush.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
+            .performScrollToNode(hasText(str(R.string.add_plant_more_options)))
         composeTestRule.onNodeWithContentDescription("Reschedule watering").performClick()
 
         // #738 (product ADR-0039): no reason prompt — the date dialog opens directly.
@@ -735,10 +735,10 @@ class PlantDetailScreenTest {
             .performScrollToNode(hasContentDescription("Reschedule watering"))
         // performScrollToNode's minimal-scroll lands the row flush against the bottom-edge FAB —
         // scrolling only as far as the interval label right below it isn't enough margin to clear
-        // the FAB's reach. "why_this_date_button" sits further down (past the label + slider), which
+        // the FAB's reach. The More options header sits further down (the card's last row), which
         // is enough real scroll distance to bring Reschedule to rest mid-viewport instead of flush.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
+            .performScrollToNode(hasText(str(R.string.add_plant_more_options)))
         composeTestRule.onNodeWithContentDescription("Reschedule watering").performClick()
 
         composeTestRule.onNodeWithText("Today").assertIsDisplayed()
@@ -876,10 +876,10 @@ class PlantDetailScreenTest {
             .performScrollToNode(hasContentDescription("Reschedule watering"))
         // performScrollToNode's minimal-scroll lands the row flush against the bottom-edge FAB —
         // scrolling only as far as the interval label right below it isn't enough margin to clear
-        // the FAB's reach. "why_this_date_button" sits further down (past the label + slider), which
+        // the FAB's reach. The More options header sits further down (the card's last row), which
         // is enough real scroll distance to bring Reschedule to rest mid-viewport instead of flush.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
+            .performScrollToNode(hasText(str(R.string.add_plant_more_options)))
         composeTestRule.onNodeWithContentDescription("Reschedule watering").performClick()
 
         composeTestRule.onNodeWithText("Today").assertIsEnabled()
@@ -905,10 +905,10 @@ class PlantDetailScreenTest {
             .performScrollToNode(hasContentDescription("Reschedule watering"))
         // performScrollToNode's minimal-scroll lands the row flush against the bottom-edge FAB —
         // scrolling only as far as the interval label right below it isn't enough margin to clear
-        // the FAB's reach. "why_this_date_button" sits further down (past the label + slider), which
+        // the FAB's reach. The More options header sits further down (the card's last row), which
         // is enough real scroll distance to bring Reschedule to rest mid-viewport instead of flush.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
+            .performScrollToNode(hasText(str(R.string.add_plant_more_options)))
         composeTestRule.onNodeWithContentDescription("Reschedule watering").performClick()
 
         composeTestRule.onNodeWithText("Today").assertIsNotEnabled()
@@ -2101,6 +2101,13 @@ class PlantDetailScreenTest {
         composeTestRule.onNodeWithText("💧 Every 7 days").assertIsDisplayed()
         composeTestRule.onNodeWithText("Adjusted for", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("(base", substring = true).assertDoesNotExist()
+    }
+
+    /** Opens the explanation sheet through the confidence row's ">" (#1038); the plant needs a confidence. */
+    private fun openWateringExplanationFromConfidenceRow() {
+        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
+            .performScrollToNode(hasTestTag(WATERING_CONFIDENCE_ROW_TEST_TAG))
+        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG).performClick()
     }
 
     private fun expandWaterMoreOptions() {
@@ -3797,9 +3804,7 @@ class PlantDetailScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
-        composeTestRule.onNodeWithTag("why_this_date_button").performClick()
+        openWateringExplanationFromConfidenceRow()
 
         composeTestRule.onNodeWithTag("watering_explanation_sheet").assertIsDisplayed()
         // Scoped to the sheet: the Water tab's confidence row also shows the label since #510.
@@ -3812,12 +3817,12 @@ class PlantDetailScreenTest {
 
     /**
      * #510: the Water tab's interval card carries a confidence row for any non-null level — the
-     * level label (shared with the sheet) and a caption. Since #1038 the row is display only; the
-     * card's single explanation button opens the sheet. Asserts text, content description and
-     * actionability only (#420).
+     * level label (shared with the sheet) and a caption. Since #1038 the row, marked by a ">", is
+     * the card's only way into the sheet. Asserts text, content description, the click label and
+     * the click outcome only (#420).
      */
     @Test
-    fun waterTab_confidenceRow_showsLevel_andTheCardButtonOpensTheSheet() {
+    fun waterTab_confidenceRow_showsLevel_andOpensScheduleDetails() {
         val plant = Plant(
             id = 83L,
             name = "Calathea",
@@ -3849,14 +3854,16 @@ class PlantDetailScreenTest {
             context.getString(R.string.cd_watering_confidence_level, level)
         ).assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG).assertHasNoClickAction()
-
-        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasText(context.getString(R.string.why_this_date_button)))
-        composeTestRule.onNodeWithText(context.getString(R.string.why_this_date_button))
-            .assertHasClickAction()
+        val clickLabel = context.getString(R.string.watering_explanation_click_label)
+        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG)
+            .assert(
+                SemanticsMatcher("click label is \"$clickLabel\"") {
+                    it.config.getOrNull(SemanticsActions.OnClick)?.label == clickLabel
+                }
+            )
             .performClick()
         composeTestRule.onNodeWithTag("watering_explanation_sheet").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.watering_explanation_title)).assertIsDisplayed()
     }
 
     @Test
@@ -3882,10 +3889,10 @@ class PlantDetailScreenTest {
         }
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        // The explanation button sits in the same interval card, so the card is composed here.
+        // More options is the card's last row, so the whole card is composed here.
         composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
-        composeTestRule.onNodeWithTag("why_this_date_button").assertIsDisplayed()
+            .performScrollToNode(hasText(str(R.string.add_plant_more_options)))
+        composeTestRule.onNodeWithTag(WATERING_CONFIDENCE_ROW_TEST_TAG).assertDoesNotExist()
         composeTestRule.onNode(hasText(context.getString(R.string.watering_confidence_row_caption)))
             .assertDoesNotExist()
         composeTestRule.onNode(hasText(context.getString(R.string.confidence_still_learning)))
@@ -3905,6 +3912,7 @@ class PlantDetailScreenTest {
             createdAt = 0L,
             updatedAt = 0L,
             wateringIntervalDays = 7,
+            wateringConfidence = 2,
             wateringDueDateOverride = System.currentTimeMillis() + (3 * dayInMs)
         )
         val viewModel = makeViewModelWithPlantRepo(plant, reactivePlantRepo(plant), dataStore = mockDataStoreWithSeasonal)
@@ -3919,9 +3927,7 @@ class PlantDetailScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
-        composeTestRule.onNodeWithTag("why_this_date_button").performClick()
+        openWateringExplanationFromConfidenceRow()
 
         composeTestRule.onNodeWithTag("watering_explanation_sheet").assertIsDisplayed()
         composeTestRule.onNode(
@@ -3931,7 +3937,14 @@ class PlantDetailScreenTest {
 
     @Test
     fun wateringExplanationSheet_hidesRescheduleDeltaRow_whenNoOverride() {
-        val plant = Plant(id = 83L, name = "Snake Plant", createdAt = 0L, updatedAt = 0L, wateringIntervalDays = 9)
+        val plant = Plant(
+            id = 83L,
+            name = "Snake Plant",
+            createdAt = 0L,
+            updatedAt = 0L,
+            wateringIntervalDays = 9,
+            wateringConfidence = 2
+        )
         val viewModel = makeViewModelWithPlantRepo(plant, reactivePlantRepo(plant), dataStore = mockDataStoreWithSeasonal)
 
         composeTestRule.setContent {
@@ -3944,9 +3957,7 @@ class PlantDetailScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithTag(PLANT_DETAIL_CONTENT_TEST_TAG)
-            .performScrollToNode(hasTestTag("why_this_date_button"))
-        composeTestRule.onNodeWithTag("why_this_date_button").performClick()
+        openWateringExplanationFromConfidenceRow()
 
         composeTestRule.onNodeWithTag("watering_explanation_sheet").assertIsDisplayed()
         assertTrue(

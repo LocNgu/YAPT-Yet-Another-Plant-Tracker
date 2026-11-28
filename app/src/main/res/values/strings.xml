@@ -841,10 +841,11 @@
         <item quantity="other">%d demo plants removed</item>
     </plurals>
     <string name="dev_mode_remove_demo_none">No demo plants to remove</string>
-    <!-- Watering explanation sheet (#572), called "Why this date?" until #1038. The button label is
-         also the click label of the hero line and the seasonal hint, which open the same sheet. -->
-    <string name="why_this_date_button">How the next watering is calculated</string>
-    <string name="watering_explanation_title">How the next watering is calculated</string>
+    <!-- Watering explanation sheet (#572), titled "Why this date?" until #1038. The click label is
+         what TalkBack says for the confidence row's ">", the hero line and the seasonal hint
+         ("Double tap to open schedule details"). -->
+    <string name="watering_explanation_click_label">Open schedule details</string>
+    <string name="watering_explanation_title">Schedule details</string>
     <string name="watering_explanation_next_watering">Next watering</string>
     <string name="watering_explanation_dormant">Suspended during dormancy</string>
     <string name="watering_explanation_dormant_schedule">Dormant schedule</string>
