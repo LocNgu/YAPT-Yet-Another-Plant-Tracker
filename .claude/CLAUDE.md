@@ -12,7 +12,7 @@ watering intervals from the user's own feedback.
 - Kotlin · Jetpack Compose + Material 3 (nature palette) · MVVM + Repository
 - Room (SQLite, offline-first) · DataStore (prefs) · WorkManager + NotificationManager · Coil 2
 - Compose Navigation (type-safe `Screen` sealed class) · manual DI via `YaptApplication` lazy singletons (no Hilt)
-- Build: AGP 9.4.1, Kotlin plugins 2.4.20, KSP 2.3.12, Gradle 9.8.0, Compose BOM 2026.09.00; compileSdk 37 / targetSdk 35 / minSdk 26
+- Build: AGP 9.4.1, Kotlin plugins 2.4.20, KSP 2.3.12, Gradle 9.9.1, Compose BOM 2026.09.00; compileSdk 37 / targetSdk 35 / minSdk 26
 
 ## Commands
 ```bash
@@ -36,8 +36,8 @@ worker/                       ReminderWorker, ReminderScheduler, BootReceiver
 ```
 - Manual DI: `YaptApplication` builds DB + repositories as lazy singletons; `NavGraph` passes them into each ViewModel's inner `Factory`.
 - Every ViewModel has an inner `Factory`; screens obtain it via `viewModel(factory = …)`.
-- **Care vs. Today:** the user-facing name is **Care** (tab, top bar, copy, changelog); internal identifiers (`Screen.Today`, route `today`, `Today*` classes) deliberately keep "Today". Care is the start destination; root tabs are Care · Plants · Calendar · Settings — so Plants may not be on the back stack — never `getBackStackEntry(Screen.PlantList.route)` unguarded (#836). Details: `rules/navigation.md`, `rules/care-queue.md`.
-- Due tasks come only from `TodayQueueAggregator` (via `TodayCareRepository`); UI code never derives them. Upcoming is bounded by `TodayQueueInput.horizonEnd` (default today + 1; Care's default path also stops non-watering kinds at today, product ADR-0069); a caller widens it via `observeQueue(horizonEnd)`, never by extra Room queries (`rules/care-queue.md`).
+- **Home vs. Today:** the user-facing tab name is **Home** (tab, top bar, copy that names the tab; "care due"/"care queue" stay descriptive; product ADR-0089); internal identifiers (`Screen.Today`, route `today`, `Today*` classes) deliberately keep "Today". Home is the start destination; root tabs are Home · Plants · Calendar · Settings — so Plants may not be on the back stack — never `getBackStackEntry(Screen.PlantList.route)` unguarded (#836). Details: `rules/navigation.md`, `rules/care-queue.md`.
+- Due tasks come only from `TodayQueueAggregator` (via `TodayCareRepository`); UI code never derives them. Upcoming is bounded by `TodayQueueInput.horizonEnd` (default today + 1; Home's default path also stops non-watering kinds at today, product ADR-0069); a caller widens it via `observeQueue(horizonEnd)`, never by extra Room queries (`rules/care-queue.md`).
 - Quick-log surfaces go through `QuickLogUseCase`; adaptive WATER learning lives in `AdaptiveWateringObservation` (`rules/care-logging.md`).
 
 ## Conventions (beyond what the linter enforces)
@@ -96,6 +96,6 @@ PR targets `develop`. Return to an up-to-date `develop` before starting anything
 
 ## Pointers — `.claude/rules/` (path-scoped: each loads automatically when you touch matching files)
 - Domain: `schedule.md` (CareSchedule, adaptive interval, dormancy) · `seasonal-watering.md` · `fertilizing-seasons.md` · `repotting.md` (plans + overview) · `watering-overview.md` (Settings → Watering overview page) · `care-logging.md` (quick-log, duplicates, reason prompt, post-watering reminder) · `day-change.md` · `hidden-plants.md` · `away-mode.md` (trip storage, date logic, backup; feature design is product ADR-0065)
-- Screens: `add-edit-plant.md` (Add wizard, form state, restore) · `care-queue.md` · `plant-list.md` · `plant-detail.md` · `watering-transparency.md` ("Why this date?") · `chart.md` · `navigation.md` · `dev-mode.md`
+- Screens: `add-edit-plant.md` (Add wizard, form state, restore) · `care-queue.md` · `widget.md` (Care home-screen widget) · `plant-list.md` · `plant-detail.md` · `watering-transparency.md` ("Schedule details") · `chart.md` · `navigation.md` · `dev-mode.md`
 - Infra: `notifications.md` · `backup.md` (incl. backup-rule XMLs) · `photos.md` · `ci-build.md` · `release.md` · `whats-new.md` (What's New writing rule, length test, collapsible sheet) · `localization.md` (German `values-de`, missing-translation gate, locale-aware dates) · `adr.md` · `permissions.md` · `github-access.md` (MCP vs `gh`, allowlisted `gh` writes)
 - **Feature history** → `CHANGELOG.md` + `docs/decisions/` + `git log`. `docs/overview/` — standalone HTML architecture map + adaptive-watering math reference.

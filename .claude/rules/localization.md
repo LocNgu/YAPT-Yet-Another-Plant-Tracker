@@ -16,7 +16,7 @@ paths:
   Any other device language falls back to English.
 - Out of scope: `WhatsNewContent` and the Play listing stay English (#1041, on hold).
 - The German file started as a machine draft reviewed by the maintainer. Address the user with informal "du",
-  keep button labels short, and reuse the existing terms (Pflege, gießen, düngen, umtopfen, Ruhephase,
+  keep button labels short, and reuse the existing terms (Start for the Home tab, Pflege, gießen, düngen, umtopfen, Ruhephase,
   Pflanzenfriedhof, Abwesenheitsmodus, Pflanzensitter, …). grep `values-de` before inventing a new one.
 
 ## Every new string ships in both files

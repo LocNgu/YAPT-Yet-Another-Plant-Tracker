@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -105,15 +106,18 @@ internal fun NavController.navigateToRootTab(route: String) {
 
 private fun NavController.navigateInitialDestination(
     initialPlantId: Long?,
+    initialPlantDetailTab: PlantDetailTab?,
     onShowCaredToday: () -> Unit,
     onConsumed: () -> Unit
 ) {
     if (initialPlantId == null) return
-    if (initialPlantId == Screen.PlantList.CARED_TODAY_DEEP_LINK_ID) {
-        onShowCaredToday()
-        navigateToRootTab(Screen.PlantList.createRoute())
-    } else {
-        navigate(Screen.PlantDetail.createRoute(initialPlantId))
+    when (initialPlantId) {
+        Screen.PlantList.CARED_TODAY_DEEP_LINK_ID -> {
+            onShowCaredToday()
+            navigateToRootTab(Screen.PlantList.createRoute())
+        }
+        Screen.Today.CARE_DEEP_LINK_ID -> navigateToRootTab(Screen.Today.route)
+        else -> navigate(Screen.PlantDetail.createRoute(initialPlantId, initialPlantDetailTab))
     }
     onConsumed()
 }
@@ -144,11 +148,12 @@ private data class BottomTab(
     val screenRoute: String,
     val navigateRoute: String,
     val icon: ImageVector,
-    @StringRes val labelRes: Int
+    @StringRes val labelRes: Int,
+    val unselectedIcon: ImageVector = icon
 )
 
 private val bottomTabs = listOf(
-    BottomTab(Screen.Today.route, Screen.Today.route, Icons.Filled.Checklist, R.string.nav_tab_today),
+    BottomTab(Screen.Today.route, Screen.Today.route, Icons.Filled.Home, R.string.nav_tab_today, Icons.Outlined.Home),
     BottomTab(
         Screen.PlantList.route,
         Screen.PlantList.createRoute(),
@@ -174,7 +179,12 @@ internal fun YaptBottomNavigationBar(
                 selected = currentRoute == tab.screenRoute,
                 enabled = enabled,
                 onClick = { onNavigate(tab.navigateRoute) },
-                icon = { Icon(tab.icon, contentDescription = null) },
+                icon = {
+                    Icon(
+                        if (currentRoute == tab.screenRoute) tab.icon else tab.unselectedIcon,
+                        contentDescription = null
+                    )
+                },
                 label = { Text(stringResource(tab.labelRes)) }
             )
         }
@@ -200,6 +210,7 @@ private fun ApplyCaredTodayDeepLink(
 fun YaptNavGraph(
     app: YaptApplication,
     initialPlantId: Long? = null,
+    initialPlantDetailTab: PlantDetailTab? = null,
     onDeepLinkConsumed: () -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
@@ -218,9 +229,10 @@ fun YaptNavGraph(
         }
     }
 
-    LaunchedEffect(initialPlantId) {
+    LaunchedEffect(initialPlantId, initialPlantDetailTab) {
         navController.navigateInitialDestination(
             initialPlantId = initialPlantId,
+            initialPlantDetailTab = initialPlantDetailTab,
             onShowCaredToday = { pendingCaredTodayDeepLink = true },
             onConsumed = onDeepLinkConsumed
         )

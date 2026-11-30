@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -144,6 +145,40 @@ tasks.withType<Test>().configureEach {
     outputs.cacheIf("tests depend on the calendar date and the clock") { false }
 }
 
+// Robolectric runs offline from a Gradle-resolved android-all jar, so unit tests never download a framework jar
+// from Maven Central at test time (#1064, technical ADR-0046). The jar is resolved (with Gradle's retries and
+// cache) into this directory, which every Test task hands to Robolectric as robolectric.dependency.dir.
+val robolectricAndroidAll: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
+val robolectricAndroidAllDir = layout.buildDirectory.dir("robolectric-android-all")
+val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
+    from(robolectricAndroidAll)
+    into(robolectricAndroidAllDir)
+}
+
+abstract class RobolectricOfflineArgs : CommandLineArgumentProvider {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val jarDir: DirectoryProperty
+
+    override fun asArguments(): Iterable<String> = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${jarDir.get().asFile.absolutePath}"
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricAndroidAll)
+    jvmArgumentProviders.add(
+        objects.newInstance<RobolectricOfflineArgs>().apply {
+            jarDir.set(robolectricAndroidAllDir)
+        }
+    )
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
@@ -175,6 +210,10 @@ dependencies {
 
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 
+    // Care home-screen widget (#923, product ADR-0088). Keep both Glance artifacts on the same version.
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.glance:glance-material3:1.2.0")
+
     implementation("androidx.core:core-ktx:1.19.1")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
@@ -189,7 +228,12 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
     testImplementation("androidx.room:room-testing:2.8.5")
-    testImplementation("org.robolectric:robolectric:4.17")
+    // The Robolectric version and robolectricAndroidAllVersion change together. For a new Robolectric release use
+    // its API 33 android-all-instrumented version (a failing offline run names the jar it wants), then check
+    // build/robolectric-android-all holds it (technical ADR-0046, rules/ci-build.md).
+    val robolectricAndroidAllVersion = "13-robolectric-9030017-i7"
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:$robolectricAndroidAllVersion")
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("androidx.work:work-testing:2.12.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

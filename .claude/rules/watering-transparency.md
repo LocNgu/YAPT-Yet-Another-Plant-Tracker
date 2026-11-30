@@ -1,5 +1,5 @@
 ---
-description: '"Why this date?" sheet, watering_adjustments table, interval-suggestion apply/dismiss write path, ask-before-changing-intervals toggle'
+description: 'Watering explanation sheet ("Schedule details", formerly "Why this date?"), watering_adjustments table, interval-suggestion apply/dismiss write path, ask-before-changing-intervals toggle'
 paths:
   - "app/src/main/kotlin/com/yapt/planttracker/domain/schedule/WateringExplanation.kt"
   - "app/src/main/kotlin/com/yapt/planttracker/data/entity/WateringAdjustmentEntity.kt"
@@ -65,15 +65,14 @@ A dedicated table, not a `CareLog` replay: dismissals, manual edits and silent a
 - Add Care Log produces no suggestion: it is edit-only and its `savedStateHandle` handoff and `handleSuggestedWateringInterval()` were deleted (technical ADR-0037, superseding technical ADR-0006). The quick-log surfaces are the only source of the suggestion.
 
 ## The sheet (`WateringExplanationSheet.kt`)
-- Entry points (#927, product ADR-0068), all setting `showWateringExplanationSheet`, which is screen-level so it works from any tab:
-  - the "Why this date?" `TextButton` (`testTag("why_this_date_button")`) in the Water tab's inline-settings card, shown whenever `computedNextWateringDueAt != null`;
+- **Name (#1038, product ADR-0090):** the sheet is titled "Schedule details" (`watering_explanation_title`). Every entry point is a `Role.Button` whose click label is `watering_explanation_click_label` ("Open schedule details"). There is no visible text link. Older ADRs, docs and code comments call it the "Why this date?" sheet; the `WateringExplanation*` names are unchanged.
+- Entry points (#927, product ADR-0068), all setting `showWateringExplanationSheet`, which is screen-level so it works from any tab, and all gated on `computedNextWateringDueAt != null` (otherwise plain text or, for the row, no `>`):
+  - the Water tab's confidence row (`WateringConfidenceRow`, #510): the whole row, marked by a trailing `>`, is the interval card's **only** entry point. It is hidden for a never-adapted plant, which then has no entry point inside the card;
   - the Water tab's "Adjusted for winter · base 8 days" line (`WateringSeasonalAdjustmentLine`, only while a seasonal adjustment shows);
-  - the hero 💧 line (`WateringHeroLine`, any tab).
-  - the Water tab's confidence row (`WateringConfidenceRow`, #510; see Confidence below).
-  The last two are `Role.Button`s only while `computedNextWateringDueAt != null`, otherwise plain text; the hero's `DORMANT_SUSPENDED` "💧 Dormant" form is always plain text.
+  - the hero 💧 line (`WateringHeroLine`, any tab); its `DORMANT_SUSPENDED` "💧 Dormant" form is always plain text.
 - Content comes from pure `WateringExplanationBuilder.build()`. It takes `nextWateringDueAt`/`lastWateredAt`/`rescheduleDeltaDays` from `PlantCareStatus` and calls the same `CareSchedule.effectiveWateringIntervalDaysForDisplay()` the schedule uses, so the sheet can't drift from the due date. `PlantDetailViewModel.wateringExplanation` combines `plant`, `careStatus`, the water-log count, `seasonalAmplitudeValue` and `recentWateringAdjustments`. Base and confidence are always populated.
 - **Season row:** only when `seasonalAmplitude != 0.0 && !plant.pinIntervalToBase` (never "× 1.00"). `SeasonBand` (`SLOWER_GROWTH`/`FASTER_GROWTH`/`TRANSITIONAL`) buckets the outer/middle thirds of `[1-amplitude, 1+amplitude]`, one string per band.
-- **Confidence outside the sheet (#510):** only the Water tab's `WateringConfidenceRow` (`WateringConfidenceRow.kt`, `WATERING_CONFIDENCE_ROW_TEST_TAG`), directly under the interval card's slider (first in its `extra` slot). It uses `WateringConfidenceLevel.fromScoreOrNull()` (`null` = never adapted → no row, never a false "Still learning"); the level label carries `cd_watering_confidence_level` ("Confidence: …"), the bars are decorative. It is a fourth "Why this date?" entry point, a `Role.Button` only while `computedNextWateringDueAt != null`. Plant cards and the insights card show no confidence.
+- **Confidence outside the sheet (#510):** only the Water tab's `WateringConfidenceRow` (`WateringConfidenceRow.kt`, `WATERING_CONFIDENCE_ROW_TEST_TAG`), directly under the interval card's slider (first in its `extra` slot). It uses `WateringConfidenceLevel.fromScoreOrNull()` (`null` = never adapted → no row, never a false "Still learning"); the level label carries `cd_watering_confidence_level` ("Confidence: …"), the bars are decorative. Its trailing `>` makes it the card's entry point into the sheet (#1038, see Entry points above). Plant cards and the insights card show no confidence.
 - **Confidence:** `WateringConfidenceLevel` (`STILL_LEARNING`/`GETTING_THERE`/`DIALED_IN` = confidence 0-1/2-3/4-5). The label `Text` is the accessible content; `ConfidenceDots` are decorative. Tests assert the label, never the dot count (#420).
 - **Recent adjustments:** `relativeDateText()` date, `WateringAdjustmentTrigger.labelRes()`, and `before → after` (or "unchanged").
 - **Reschedule delta row (#630):** display-only mirror of the Water tab's chip (same `watering_reschedule_delta_days` plural, no tap target).

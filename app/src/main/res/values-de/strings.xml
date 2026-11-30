@@ -563,8 +563,8 @@
     <!-- Hidden plants (#915, product ADR-0066) -->
     <string name="hide_plant">Pflanze ausblenden</string>
     <string name="unhide_plant">Pflanze einblenden</string>
-    <string name="hide_plant_hint">Behalte sie, aber lass sie in Pflege, Erinnerungen, Kalender und Pflanzenliste weg. In den Einstellungen findest du sie wieder.</string>
-    <string name="unhide_plant_hint">Diese Pflanze ist ausgeblendet. Blende sie ein, um sie wieder in Pflege, Erinnerungen und Pflanzenliste zu sehen.</string>
+    <string name="hide_plant_hint">Behalte sie, aber lass sie in Start, Erinnerungen, Kalender und Pflanzenliste weg. In den Einstellungen findest du sie wieder.</string>
+    <string name="unhide_plant_hint">Diese Pflanze ist ausgeblendet. Blende sie ein, um sie wieder in Start, Erinnerungen und Pflanzenliste zu sehen.</string>
     <string name="hidden_plants_settings_title">Ausgeblendete Pflanzen</string>
     <plurals name="hidden_plants_settings_subtitle">
         <item quantity="one">1 Pflanze ausgeblendet</item>
@@ -658,7 +658,7 @@
     <string name="photo_reminder_dialog_text">Seit %1$d Tagen kein Foto – jetzt eins machen?</string>
 
     <string name="nav_tab_plants">Pflanzen</string>
-    <string name="nav_tab_today">Pflege</string>
+    <string name="nav_tab_today">Start</string>
     <string name="nav_tab_calendar">Kalender</string>
     <string name="nav_tab_settings">Einstellungen</string>
     <string name="today_first_use">Füge deine erste Pflanze hinzu, um hier ihren Pflegeplan zu sehen.</string>
@@ -814,9 +814,9 @@
         <item quantity="other">%d Demo-Pflanzen entfernt</item>
     </plurals>
     <string name="dev_mode_remove_demo_none">Keine Demo-Pflanzen zum Entfernen</string>
-    <!-- "Why this date?" watering transparency sheet (#572) -->
-    <string name="why_this_date_button">Warum dieses Datum?</string>
-    <string name="watering_explanation_title">Warum dieses Datum?</string>
+    <!-- Watering explanation sheet (#572), "Schedule details" since #1038 -->
+    <string name="watering_explanation_click_label">Plandetails öffnen</string>
+    <string name="watering_explanation_title">Plandetails</string>
     <string name="watering_explanation_next_watering">Nächstes Gießen</string>
     <string name="watering_explanation_dormant">Ausgesetzt während der Ruhephase</string>
     <string name="watering_explanation_dormant_schedule">Plan für die Ruhephase</string>
@@ -841,7 +841,13 @@
     <string name="confidence_dialed_in">Optimal eingestellt</string>
     <!-- Water tab confidence row (#510): the level label reuses confidence_* above -->
     <string name="watering_confidence_row_caption">Jedes eingetragene Gießen verfeinert dieses Datum</string>
-    <string name="watering_confidence_row_why">Warum?</string>
+    <string name="watering_more_options_summary_dormant">Ruhephase %1$s–%2$s</string>
+    <plurals name="watering_more_options_summary_dormant_cadence">
+        <item quantity="one">Ruhephase %1$s–%2$s, jede Woche gegossen</item>
+        <item quantity="other">Ruhephase %1$s–%2$s, alle %3$d Wochen gegossen</item>
+    </plurals>
+    <string name="watering_more_options_summary_custom_strength">Benutzerdefinierte Stärke</string>
+    <string name="watering_more_options_summary_pinned">Intervall fixiert</string>
     <string name="cd_watering_confidence_level">Sicherheit: %1$s</string>
     <string name="watering_explanation_recent_adjustments">Letzte Anpassungen</string>
     <string name="watering_explanation_no_adjustments">Noch keine Anpassungen</string>
@@ -1142,4 +1148,21 @@
         <item quantity="one">In %1$d Tag</item>
         <item quantity="other">In %1$d Tagen</item>
     </plurals>
+    <!-- Care home-screen widget (#923, product ADR-0088) -->
+    <string name="widget_care_label">YAPT Pflege</string>
+    <string name="widget_care_description">Pflanzen, die jetzt Wasser brauchen, und das Gießen von morgen</string>
+    <plurals name="widget_care_due_count">
+        <item quantity="one">%1$d Pflanze zu gießen</item>
+        <item quantity="other">%1$d Pflanzen zu gießen</item>
+    </plurals>
+    <plurals name="widget_care_due_label">
+        <item quantity="one">Pflanze zu gießen</item>
+        <item quantity="other">Pflanzen zu gießen</item>
+    </plurals>
+    <string name="widget_care_open_care_cd">%1$s. Öffnet Start</string>
+    <string name="widget_care_nothing_to_water">Heute nichts zu gießen</string>
+    <string name="widget_care_first_use">Füge in YAPT deine erste Pflanze hinzu, um zu sehen, was gegossen werden muss.</string>
+    <string name="widget_care_group_overdue">Überfällig</string>
+    <string name="widget_care_group_today">Heute</string>
+    <string name="widget_care_group_tomorrow">Morgen</string>
 </resources>
