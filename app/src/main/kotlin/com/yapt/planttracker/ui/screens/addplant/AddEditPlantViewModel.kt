@@ -204,7 +204,7 @@ class AddEditPlantViewModel(
     val presetsAvailable: Boolean = plantId == null && propagatedFromId == null
 
     /**
-     * Picks a bundled species preset (product ADR-0088): sets the species text and seeds the Care step with
+     * Picks a bundled species preset (product ADR-0091): sets the species text and seeds the Care step with
      * every value the user hasn't changed by hand. The watering base is shown as today's effective interval
      * so the existing save path re-anchors it; nothing is stored beyond the form.
      */

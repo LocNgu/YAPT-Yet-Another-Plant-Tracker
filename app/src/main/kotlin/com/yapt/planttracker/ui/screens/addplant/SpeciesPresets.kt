@@ -10,7 +10,7 @@ import java.util.Locale
 data class PresetDormancy(val startMonth: Int, val endMonth: Int, val dormantWateringIntervalDays: Int?)
 
 /**
- * A rough starting point for a common houseplant (product ADR-0088): copied into the Add wizard form once
+ * A rough starting point for a common houseplant (product ADR-0091): copied into the Add wizard form once
  * the user picks it, never stored on the plant. [wateringBaseIntervalDays] is season-neutral.
  */
 data class SpeciesPreset(

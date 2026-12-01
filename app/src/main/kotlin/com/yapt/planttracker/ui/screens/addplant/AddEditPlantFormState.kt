@@ -69,7 +69,7 @@ data class AddEditPlantFormState(
     val prefillDone: Boolean = false,
     /** Wizard Care step: whether "More options" (dormancy, strength/pin, repotting) is open; saved with the draft. */
     val moreOptionsExpanded: Boolean = false,
-    /** Add mode: the species preset picked in this draft (product ADR-0088); drives the Care step's label. */
+    /** Add mode: the species preset picked in this draft (product ADR-0091); drives the Care step's label. */
     val presetId: String? = null,
     /** Care groups the user changed by hand; a later preset never overwrites them. */
     val presetTouched: Set<PresetField> = emptySet(),
@@ -168,7 +168,7 @@ data class AddEditPlantFormState(
         if (field in presetTouched) this else copy(presetTouched = presetTouched + field)
 
     /**
-     * Seeds the Care values of [preset] (product ADR-0088), skipping every group the user changed since the
+     * Seeds the Care values of [preset] (product ADR-0091), skipping every group the user changed since the
      * previous pick (none are skipped on the first pick of a draft).
      * [shownWateringDays] is the preset's base interval as today's slider value; the dormancy window arrives
      * already shifted for the hemisphere. A dormancy change opens More options so nothing is applied unseen.
