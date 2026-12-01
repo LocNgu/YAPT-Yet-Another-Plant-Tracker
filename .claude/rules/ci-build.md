@@ -15,10 +15,10 @@ paths:
 
 # CI / Build rules
 
-## Toolchain (AGP 9.4.1 / Gradle 9.9.1 / Kotlin plugins 2.4.20 / KSP 2.3.12)
-- Compose BOM 2026.09.00 · compileSdk 37 · targetSdk 35 · minSdk 26.
+## Toolchain (AGP 9.4.1 / Gradle 9.9.1 / Kotlin plugins 2.4.21 / KSP 2.3.14)
+- Compose BOM 2026.11.01 · compileSdk 37.1 · targetSdk 35 · minSdk 26.
 - **Kotlin and KSP versions needn't match.** KSP has its own release line (the `<kotlin>-<ksp>` scheme is legacy), so a Dependabot PR with different numbers isn't self-evidently broken; validate through CI. The KotlinX/MockK ↔ Kotlin stdlib coupling noted in `.github/dependabot.yml` is real.
-- **AGP 9 compiles Kotlin itself.** Never re-add `org.jetbrains.kotlin.android` (AGP 9 errors). Compose/serialization plugins stay at 2.4.20. Use `kotlin { compilerOptions { jvmTarget.set(JVM_17) } }`.
+- **AGP 9 compiles Kotlin itself.** Never re-add `org.jetbrains.kotlin.android` (AGP 9 errors). Compose/serialization plugins stay at 2.4.21. Use `kotlin { compilerOptions { jvmTarget.set(JVM_17) } }`.
 - **`gradle-wrapper.properties` is the only Gradle version source** (#726). CI uses `gradle-version: wrapper`; never hardcode one there. Dependabot's `gradle` ecosystem bumps the wrapper too (`gradle-wrapper` PRs, e.g. #949, #1037); validate through CI like any toolchain bump.
 - `android.onlyEnableUnitTestForTheTestedBuildType=false` keeps `testReleaseUnitTest` for `release-build`, so `./gradlew test` runs both suites (#496).
 - Release build: `isMinifyEnabled`/`isShrinkResources` on; ProGuard keeps WorkManager workers and Room DAOs (reflection) (#4).
@@ -76,7 +76,8 @@ paths:
 - **Setup:** enablement is environment config — allowlist `dl.google.com` and run `scripts/cloud-setup.sh` as setup. It uses `/opt/android-sdk` when writable (else the user SDK dir; `ANDROID_HOME`/`ANDROID_SDK_ROOT` override), installs the SDK, and seeds the wrapper dist from the pre-installed Gradle.
 - **Platform package:** derived from `compileSdk`'s major (never hardcode it).
   - From API 37 there is **no bare `platforms;android-<major>`**, only `android-37.0`, `-37.1`, ….
-  - The script prefers a bare id, else the lowest minor, and falls back to `--channel=3` (install included) only when stable has nothing.
+  - `compileSdk` uses AGP 9's block form `release(37) { minorApiLevel = 1 }` because Compose 1.13's AAR metadata demands 37.1+; the script reads that form and installs the exact `android-<major>.<minor>`.
+  - With a bare integer `compileSdk`, the script prefers a bare id, else the lowest minor, and falls back to `--channel=3` (install included) only when stable has nothing.
   - If nothing resolves it warns and continues (AGP downloads missing components); don't restore a hard failure.
   - `CMDLINE_TOOLS_BUILD` must stay new enough to see the compileSdk platform (#544).
 - **Gradle major must match the wrapper's** (AGP 9 needs Gradle 9); the script refuses to seed a different major. On a Gradle 8 image, allowlist `services.gradle.org`, `downloads.gradle.org` and `release-assets.githubusercontent.com` instead.

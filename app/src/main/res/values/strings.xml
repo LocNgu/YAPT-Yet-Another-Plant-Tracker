@@ -841,9 +841,11 @@
         <item quantity="other">%d demo plants removed</item>
     </plurals>
     <string name="dev_mode_remove_demo_none">No demo plants to remove</string>
-    <!-- "Why this date?" watering transparency sheet (#572) -->
-    <string name="why_this_date_button">Why this date?</string>
-    <string name="watering_explanation_title">Why this date?</string>
+    <!-- Watering explanation sheet (#572), titled "Why this date?" until #1038. The click label is
+         what TalkBack says for the confidence row's ">", the hero line and the seasonal hint
+         ("Double tap to open schedule details"). -->
+    <string name="watering_explanation_click_label">Open schedule details</string>
+    <string name="watering_explanation_title">Schedule details</string>
     <string name="watering_explanation_next_watering">Next watering</string>
     <string name="watering_explanation_dormant">Suspended during dormancy</string>
     <string name="watering_explanation_dormant_schedule">Dormant schedule</string>
@@ -868,7 +870,6 @@
     <string name="confidence_dialed_in">Dialed in</string>
     <!-- Water tab confidence row (#510): the level label reuses confidence_* above -->
     <string name="watering_confidence_row_caption">Each watering you log fine-tunes this date</string>
-    <string name="watering_confidence_row_why">Why?</string>
     <string name="cd_watering_confidence_level">Confidence: %1$s</string>
     <string name="watering_explanation_recent_adjustments">Recent adjustments</string>
     <string name="watering_explanation_no_adjustments">No adjustments yet</string>
@@ -1157,6 +1158,13 @@
     <string name="add_plant_more_options">More options</string>
     <string name="add_plant_more_options_expanded">Expanded</string>
     <string name="add_plant_more_options_collapsed">Collapsed</string>
+    <string name="watering_more_options_summary_dormant">Dormant %1$s–%2$s</string>
+    <plurals name="watering_more_options_summary_dormant_cadence">
+        <item quantity="one">Dormant %1$s–%2$s, watered every %3$d week</item>
+        <item quantity="other">Dormant %1$s–%2$s, watered every %3$d weeks</item>
+    </plurals>
+    <string name="watering_more_options_summary_custom_strength">Custom strength</string>
+    <string name="watering_more_options_summary_pinned">Interval pinned</string>
     <string name="add_plant_discard_title">Discard this plant?</string>
     <string name="add_plant_discard_message">What you entered so far will be lost.</string>
     <string name="add_plant_discard_confirm">Discard</string>
