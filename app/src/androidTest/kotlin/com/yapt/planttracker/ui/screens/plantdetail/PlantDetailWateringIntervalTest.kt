@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.yapt.planttracker.R
 import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.PlantCareStatus
 import com.yapt.planttracker.domain.model.WateringScheduleMode
@@ -66,11 +68,13 @@ class PlantDetailWateringIntervalTest {
         )
     }
 
-    private fun SemanticsNodeInteraction.assertIsWhyThisDateButton() {
+    private fun SemanticsNodeInteraction.assertOpensScheduleDetails() {
+        val clickLabel = InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(R.string.watering_explanation_click_label)
         assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         assert(
-            SemanticsMatcher("click label is \"Why this date?\"") {
-                it.config.getOrNull(SemanticsActions.OnClick)?.label == "Why this date?"
+            SemanticsMatcher("click label is \"$clickLabel\"") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == clickLabel
             }
         )
     }
@@ -119,7 +123,7 @@ class PlantDetailWateringIntervalTest {
 
         val line = composeTestRule.onNodeWithText("💧 Every 9 days · winter (base 8d)")
         line.assertHasClickAction()
-        line.assertIsWhyThisDateButton()
+        line.assertOpensScheduleDetails()
     }
 
     @Test
@@ -217,7 +221,7 @@ class PlantDetailWateringIntervalTest {
 
         val line = composeTestRule.onNodeWithText("Adjusted for winter · base 8 days")
         line.assertHasClickAction()
-        line.assertIsWhyThisDateButton()
+        line.assertOpensScheduleDetails()
     }
 
     @Test
