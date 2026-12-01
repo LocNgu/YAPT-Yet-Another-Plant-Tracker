@@ -23,7 +23,8 @@ object WhatsNewContent {
             "The Care tab is now Home, with a house icon, and a plant's Home tab is now Overview"
         ),
         added = listOf(
-            "Add the Care widget to your home screen to see which plants need water today"
+            "Add the Care widget to your home screen to see which plants need water today",
+            "Note a plant's light level and pot material and size, and update the pot after repotting"
         )
     )
 
