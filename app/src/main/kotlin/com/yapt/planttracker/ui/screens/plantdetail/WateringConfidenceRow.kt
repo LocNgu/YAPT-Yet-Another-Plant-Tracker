@@ -39,15 +39,15 @@ private const val CONFIDENCE_BAR_COUNT = 5
 
 /**
  * The Water tab's confidence row inside the watering-interval card (#510): a decorative five-bar
- * meter, the level label (the accessible content, "Confidence: Getting there"), a one-line caption,
- * and — while [onWhyThisDate] is non-null — a "Why?" affordance that opens the "Why this date?"
- * sheet, like the seasonal-adjustment line above it. Renders nothing for a never-adapted plant
- * ([score] `null`), never a false "Still learning".
+ * meter, the level label (the accessible content, "Confidence: Getting there") and a one-line
+ * caption. While [onOpenExplanation] is non-null the whole row is the card's only way into the
+ * "Schedule details" sheet, marked by a trailing ">" and no text (#1038). Renders nothing for a
+ * never-adapted plant ([score] `null`), never a false "Still learning".
  */
 @Composable
 internal fun WateringConfidenceRow(
     score: Int?,
-    onWhyThisDate: (() -> Unit)?,
+    onOpenExplanation: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val level = WateringConfidenceLevel.fromScoreOrNull(score) ?: return
@@ -62,11 +62,11 @@ internal fun WateringConfidenceRow(
             .fillMaxWidth()
             .testTag(WATERING_CONFIDENCE_ROW_TEST_TAG)
             .let {
-                if (onWhyThisDate != null) {
+                if (onOpenExplanation != null) {
                     it.clickable(
-                        onClickLabel = stringResource(R.string.why_this_date_button),
+                        onClickLabel = stringResource(R.string.watering_explanation_click_label),
                         role = Role.Button,
-                        onClick = onWhyThisDate
+                        onClick = onOpenExplanation
                     )
                 } else {
                     it
@@ -89,17 +89,13 @@ internal fun WateringConfidenceRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (onWhyThisDate != null) {
+            if (onOpenExplanation != null) {
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.watering_confidence_row_why),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                // Decorative: the row's click label says where it goes.
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

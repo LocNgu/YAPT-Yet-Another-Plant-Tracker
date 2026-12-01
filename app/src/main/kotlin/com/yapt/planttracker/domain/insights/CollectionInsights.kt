@@ -30,7 +30,7 @@ data class CollectionInsights(
 }
 
 /**
- * The Collection insights page (#1004, product ADR-0089). Pure: every date is a calendar day via
+ * The Collection insights page (#1004, product ADR-0092). Pure: every date is a calendar day via
  * [toLocalDate] (technical ADR-0013). It reads care history only; a "currently overdue" state is never
  * derived here, that stays with `TodayQueueAggregator`.
  */
@@ -39,7 +39,7 @@ object CollectionInsightsBuilder {
     const val WINDOW_DAYS = 30
     const val LATE_THRESHOLD = 2
 
-    // Retired types (CHECK, MIST, NOTE) are never counted, product ADR-0089.
+    // Retired types (CHECK, MIST, NOTE) are never counted, product ADR-0092.
     private val COUNTED_TYPES = listOf(
         CareType.WATER,
         CareType.FERTILIZE,

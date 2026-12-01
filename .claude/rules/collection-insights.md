@@ -7,7 +7,7 @@ paths:
   - "app/src/androidTest/**/insights/**/*"
 ---
 
-# Collection insights (#1004, product ADR-0089)
+# Collection insights (#1004, product ADR-0092)
 
 A read-only, rolling-30-day page in Settings' "Overviews" section after Watering overview (`Screen.CollectionInsights`, route `collection_insights`; bottom bar hidden, back to Settings). No schema, DataStore or backup change; the Settings row's subtitle is static.
 

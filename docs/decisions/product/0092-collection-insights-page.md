@@ -1,4 +1,4 @@
-# Product ADR-0089: Collection insights — a read-only Settings page that points at an action
+# Product ADR-0092: Collection insights — a read-only Settings page that points at an action
 
 **Status**: accepted
 

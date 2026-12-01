@@ -23,7 +23,7 @@ private data class InsightsInputs(
 )
 
 /**
- * The reactive pipeline behind the Collection insights page (#1004, product ADR-0089). [dayChange] is a
+ * The reactive pipeline behind the Collection insights page (#1004, product ADR-0092). [dayChange] is a
  * trigger only (technical ADR-0035, #550): the rolling window is re-evaluated on every day change, and
  * [nowProvider] is read once per emission.
  */

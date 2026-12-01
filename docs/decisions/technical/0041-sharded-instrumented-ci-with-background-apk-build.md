@@ -1,6 +1,6 @@
 # Technical ADR-0041: CI runs the instrumented tests in two shards and builds their APKs while the emulator boots
 
-**Status**: accepted
+**Status**: accepted — test-start clause amended by [ADR-0047](0047-clear-system-not-responding-dialogs-before-instrumented-tests.md)
 
 **Date**: 2026-10-25
 

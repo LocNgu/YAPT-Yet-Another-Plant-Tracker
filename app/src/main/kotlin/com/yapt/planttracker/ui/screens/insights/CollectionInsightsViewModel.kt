@@ -32,7 +32,7 @@ sealed interface CollectionInsightsUiState {
 }
 
 /**
- * The Collection insights page (#1004, product ADR-0089): a read-only, rolling-30-day summary that points at
+ * The Collection insights page (#1004, product ADR-0092): a read-only, rolling-30-day summary that points at
  * an action. [dayChange] moves the window at midnight; an unchanged snapshot is conflated by `stateIn`.
  */
 @Suppress("LongParameterList")

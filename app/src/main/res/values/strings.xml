@@ -157,7 +157,7 @@
          answer alone decides whether the model learns. The option *set*, not just the wording, now
          differs by direction: the late direction never offers a shorten attribution. -->
     <!-- #652 round 2: label for the liquid-fertilizer combined action, shown by FertilizeDueActionRow
-         (the Home and Fertilize tabs) when the plant uses liquid fertilizer. -->
+         (the Overview and Fertilize tabs) when the plant uses liquid fertilizer. -->
     <string name="water_fertilize_combined_button">Water + Fertilize</string>
     <!-- Off-schedule reason prompts (#586, product ADR-0030) — two options per prompt, phrased the
          way a user would say them; the answer alone decides whether the model learns. -->
@@ -407,7 +407,7 @@
         <item>December</item>
     </string-array>
     <!-- Plant Detail per-action tabs (#436) -->
-    <string name="plant_detail_tab_home">Home</string>
+    <string name="plant_detail_tab_home">Overview</string>
     <string name="plant_detail_tab_water">Water</string>
     <string name="plant_detail_tab_fertilize">Fertilize</string>
     <string name="plant_detail_tab_repot">Repot</string>
@@ -483,7 +483,7 @@
     <string name="insight_last_fertilized">Last fertilized</string>
     <string name="insight_last_repotted">Last repotted</string>
     <string name="insight_last_pruned">Last pruned</string>
-    <!-- #530: Home tab summary card -->
+    <!-- #530: Overview tab summary card -->
     <string name="home_summary_next_watering">Next watering</string>
     <string name="home_summary_next_fertilizing">Next fertilizing</string>
     <string name="home_summary_date_with_relative">%1$s · %2$s</string>
@@ -590,8 +590,8 @@
     <!-- Hidden plants (#915, product ADR-0066) -->
     <string name="hide_plant">Hide plant</string>
     <string name="unhide_plant">Unhide plant</string>
-    <string name="hide_plant_hint">Keep it, but leave it out of Care, reminders, the calendar and the plant list. Find it again in Settings.</string>
-    <string name="unhide_plant_hint">This plant is hidden. Unhide it to bring it back to Care, reminders and the plant list.</string>
+    <string name="hide_plant_hint">Keep it, but leave it out of Home, reminders, the calendar and the plant list. Find it again in Settings.</string>
+    <string name="unhide_plant_hint">This plant is hidden. Unhide it to bring it back to Home, reminders and the plant list.</string>
     <string name="hidden_plants_settings_title">Hidden plants</string>
     <plurals name="hidden_plants_settings_subtitle">
         <item quantity="one">1 plant hidden</item>
@@ -708,7 +708,7 @@
     <string name="photo_reminder_dialog_text">No photo in %1$d days — take one?</string>
 
     <string name="nav_tab_plants">Plants</string>
-    <string name="nav_tab_today">Care</string>
+    <string name="nav_tab_today">Home</string>
     <string name="nav_tab_calendar">Calendar</string>
     <string name="nav_tab_settings">Settings</string>
     <string name="today_first_use">Add your first plant to see its care plan here.</string>
@@ -864,9 +864,11 @@
         <item quantity="other">%d demo plants removed</item>
     </plurals>
     <string name="dev_mode_remove_demo_none">No demo plants to remove</string>
-    <!-- "Why this date?" watering transparency sheet (#572) -->
-    <string name="why_this_date_button">Why this date?</string>
-    <string name="watering_explanation_title">Why this date?</string>
+    <!-- Watering explanation sheet (#572), titled "Why this date?" until #1038. The click label is
+         what TalkBack says for the confidence row's ">", the hero line and the seasonal hint
+         ("Double tap to open schedule details"). -->
+    <string name="watering_explanation_click_label">Open schedule details</string>
+    <string name="watering_explanation_title">Schedule details</string>
     <string name="watering_explanation_next_watering">Next watering</string>
     <string name="watering_explanation_dormant">Suspended during dormancy</string>
     <string name="watering_explanation_dormant_schedule">Dormant schedule</string>
@@ -891,7 +893,6 @@
     <string name="confidence_dialed_in">Dialed in</string>
     <!-- Water tab confidence row (#510): the level label reuses confidence_* above -->
     <string name="watering_confidence_row_caption">Each watering you log fine-tunes this date</string>
-    <string name="watering_confidence_row_why">Why?</string>
     <string name="cd_watering_confidence_level">Confidence: %1$s</string>
     <string name="watering_explanation_recent_adjustments">Recent adjustments</string>
     <string name="watering_explanation_no_adjustments">No adjustments yet</string>
@@ -1180,6 +1181,13 @@
     <string name="add_plant_more_options">More options</string>
     <string name="add_plant_more_options_expanded">Expanded</string>
     <string name="add_plant_more_options_collapsed">Collapsed</string>
+    <string name="watering_more_options_summary_dormant">Dormant %1$s–%2$s</string>
+    <plurals name="watering_more_options_summary_dormant_cadence">
+        <item quantity="one">Dormant %1$s–%2$s, watered every %3$d week</item>
+        <item quantity="other">Dormant %1$s–%2$s, watered every %3$d weeks</item>
+    </plurals>
+    <string name="watering_more_options_summary_custom_strength">Custom strength</string>
+    <string name="watering_more_options_summary_pinned">Interval pinned</string>
     <string name="add_plant_discard_title">Discard this plant?</string>
     <string name="add_plant_discard_message">What you entered so far will be lost.</string>
     <string name="add_plant_discard_confirm">Discard</string>
@@ -1195,7 +1203,7 @@
         <item quantity="one">plant to water</item>
         <item quantity="other">plants to water</item>
     </plurals>
-    <string name="widget_care_open_care_cd">%1$s. Opens Care</string>
+    <string name="widget_care_open_care_cd">%1$s. Opens Home</string>
     <string name="widget_care_nothing_to_water">Nothing to water today</string>
     <string name="widget_care_first_use">Add your first plant in YAPT to see what needs watering.</string>
     <string name="widget_care_group_overdue">Overdue</string>

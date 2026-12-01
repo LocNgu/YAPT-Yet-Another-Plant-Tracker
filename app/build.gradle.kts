@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -25,7 +26,12 @@ val versionProps = Properties().apply {
 
 android {
     namespace = "com.yapt.planttracker"
-    compileSdk = 37
+    // Compose BOM 2026.11.01 (Compose 1.13) requires compileSdk 37.1+ (AAR metadata check).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.yapt.planttracker"
@@ -137,10 +143,44 @@ tasks.withType<Test>().configureEach {
     outputs.cacheIf("tests depend on the calendar date and the clock") { false }
 }
 
+// Robolectric runs offline from a Gradle-resolved android-all jar, so unit tests never download a framework jar
+// from Maven Central at test time (#1064, technical ADR-0046). The jar is resolved (with Gradle's retries and
+// cache) into this directory, which every Test task hands to Robolectric as robolectric.dependency.dir.
+val robolectricAndroidAll: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
+val robolectricAndroidAllDir = layout.buildDirectory.dir("robolectric-android-all")
+val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
+    from(robolectricAndroidAll)
+    into(robolectricAndroidAllDir)
+}
+
+abstract class RobolectricOfflineArgs : CommandLineArgumentProvider {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val jarDir: DirectoryProperty
+
+    override fun asArguments(): Iterable<String> = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${jarDir.get().asFile.absolutePath}"
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricAndroidAll)
+    jvmArgumentProviders.add(
+        objects.newInstance<RobolectricOfflineArgs>().apply {
+            jarDir.set(robolectricAndroidAllDir)
+        }
+    )
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
@@ -179,21 +219,26 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
     testImplementation("androidx.room:room-testing:2.8.5")
-    testImplementation("org.robolectric:robolectric:4.17")
+    // The Robolectric version and robolectricAndroidAllVersion change together. For a new Robolectric release use
+    // its API 33 android-all-instrumented version (a failing offline run names the jar it wants), then check
+    // build/robolectric-android-all holds it (technical ADR-0046, rules/ci-build.md).
+    val robolectricAndroidAllVersion = "13-robolectric-9030017-i7"
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:$robolectricAndroidAllVersion")
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("androidx.work:work-testing:2.12.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.navigation:navigation-testing:2.10.2")
-    androidTestImplementation("io.mockk:mockk-android:1.14.11")
+    androidTestImplementation("io.mockk:mockk-android:1.14.12")
     androidTestImplementation("androidx.datastore:datastore-preferences-core:1.3.0")
 
     detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8")
