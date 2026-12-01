@@ -26,7 +26,12 @@ val versionProps = Properties().apply {
 
 android {
     namespace = "com.yapt.planttracker"
-    compileSdk = 37
+    // Compose BOM 2026.11.01 (Compose 1.13) requires compileSdk 37.1+ (AAR metadata check).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.yapt.planttracker"

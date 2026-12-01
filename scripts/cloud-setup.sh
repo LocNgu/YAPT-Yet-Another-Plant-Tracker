@@ -75,8 +75,18 @@ export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
 
 # `|| true` so a missing app/build.gradle.kts reaches the check below instead of
 # aborting the script silently on pipefail — that's the case the check exists for.
+# Two forms are accepted: the integer `compileSdk = 37`, or AGP 9's block form
+# `compileSdk { version = release(37) { minorApiLevel = 1 } }` used when a dependency's
+# AAR metadata demands a minor API level (Compose 1.13 needs 37.1+).
 COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' \
   app/build.gradle.kts 2>/dev/null | head -1 || true)"
+COMPILE_SDK_MINOR=""
+if [ -z "$COMPILE_SDK" ]; then
+  COMPILE_SDK="$(sed -nE 's/.*version[[:space:]]*=[[:space:]]*release\(([0-9]+)\).*/\1/p' \
+    app/build.gradle.kts 2>/dev/null | head -1 || true)"
+  COMPILE_SDK_MINOR="$(sed -nE 's/^[[:space:]]*minorApiLevel[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' \
+    app/build.gradle.kts 2>/dev/null | head -1 || true)"
+fi
 if [ -z "$COMPILE_SDK" ]; then
   echo "!!! could not read compileSdk from app/build.gradle.kts — run this from the repo root" >&2
   exit 1
@@ -185,9 +195,15 @@ resolve_platform_pkg() {
     | sort -n | head -1 | cut -d' ' -f2-
 }
 
-echo "==> Resolving the compileSdk $COMPILE_SDK platform package"
-PLATFORM_PKG="$(resolve_platform_pkg "$COMPILE_SDK")"
+echo "==> Resolving the compileSdk $COMPILE_SDK${COMPILE_SDK_MINOR:+.$COMPILE_SDK_MINOR} platform package"
 PLATFORM_CHANNEL=()
+if [ -n "$COMPILE_SDK_MINOR" ]; then
+  # An explicit minor names the exact package; the lowest-minor discovery below would
+  # pick android-<major>.0, which fails AGP's AAR metadata check for the minor.
+  PLATFORM_PKG="platforms;android-${COMPILE_SDK}.${COMPILE_SDK_MINOR}"
+else
+  PLATFORM_PKG="$(resolve_platform_pkg "$COMPILE_SDK")"
+fi
 if [ -z "$PLATFORM_PKG" ]; then
   echo "    no match in the stable channel — retrying with --channel=3 (canary)"
   PLATFORM_PKG="$(resolve_platform_pkg "$COMPILE_SDK" --channel=3)"
