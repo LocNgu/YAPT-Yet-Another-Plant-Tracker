@@ -26,7 +26,12 @@ val versionProps = Properties().apply {
 
 android {
     namespace = "com.yapt.planttracker"
-    compileSdk = 37
+    // Compose BOM 2026.11.01 (Compose 1.13) requires compileSdk 37.1+ (AAR metadata check).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.yapt.planttracker"
@@ -175,7 +180,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
