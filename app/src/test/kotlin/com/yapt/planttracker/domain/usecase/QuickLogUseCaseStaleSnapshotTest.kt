@@ -30,7 +30,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 /**
@@ -42,7 +41,6 @@ import java.util.concurrent.TimeUnit
  * Every test failed on the full-row `updatePlant()` writes this issue replaced.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class QuickLogUseCaseStaleSnapshotTest {
 
     private lateinit var db: PlantDatabase

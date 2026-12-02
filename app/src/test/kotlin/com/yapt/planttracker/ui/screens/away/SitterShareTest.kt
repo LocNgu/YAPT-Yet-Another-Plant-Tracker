@@ -24,7 +24,7 @@ import java.time.LocalDate
 
 /** Sharing the sitter list (#899, product ADR-0065): the PDF intent, the cache file and the text fallback. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "en-rUS")
+@Config(qualifiers = "en-rUS")
 class SitterShareTest {
 
     private val application = ApplicationProvider.getApplicationContext<Application>()
