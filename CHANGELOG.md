@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Added
+- **German translation** (#1005, technical ADR-0045) — the whole UI is available in German (`values-de/strings.xml`, a machine-drafted translation for maintainer review); other device languages keep English. What's New and the Play listing stay English (#1041). `lintDebug` now fails on `MissingTranslation`/`ExtraTranslation`, so every new English string needs a German entry or `translatable="false"`; `GermanTranslationParityTest` also checks placeholders, plural quantities and array sizes. Locale audit: exact dates (`DateUtils.formatDate`/`formatWeekdayDate`/`formatMonthYear`, the Calendar day sheet and month header, the watering chart's dates) now use the locale's field order via `DateUtils.localizedPattern(skeleton)` (e.g. "30. Okt. 2023"), and the plant-card / custom-reminder countdown ("Overdue by 2 days", "In 3 days") moved from hardcoded English in `DateUtils.formatCountdown` to resources via the new `countdownText()`. No schema change.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added
