@@ -14,23 +14,28 @@ object WhatsNewContent {
     val unreleased: ReleaseNotes = ReleaseNotes(
         versionCode = 0,
         versionName = "Unreleased",
-        changed = listOf(
-            "Adding a plant now takes four short steps: name, photo, care, review; " +
-                "rare settings sit under More options",
-            "Add Plant has short intros, and the rarer settings have an (i) icon that explains them",
-            "The Water tab's card keeps the basics up front; strength and dormancy sit under More options inside it",
-            "\"Why this date?\" is now \"Schedule details\"; tap the > on the Water tab's card to open it",
-            "The Care tab is now Home, with a house icon, and a plant's Home tab is now Overview"
-        ),
-        added = listOf(
-            "Add the Care widget to your home screen to see which plants need water today",
-            "YAPT now speaks German: set your phone to German to use it"
-        )
+        added = listOf("YAPT now speaks German: set your phone to German to use it")
     )
 
     // Released entries only, newest first — promoted from `unreleased` at release-cut. 0.20.0 and older
     // live in `legacyReleaseNotes` (WhatsNewLegacyReleases.kt), appended after these (#813).
     val all: List<ReleaseNotes> = listOf(
+        ReleaseNotes(
+            versionCode = 641,
+            versionName = "0.44.0",
+            changed = listOf(
+                "Adding a plant now takes four short steps: name, photo, care, review; " +
+                    "rare settings sit under More options",
+                "Add Plant has short intros, and the rarer settings have an (i) icon that explains them",
+                "The Water tab's card keeps the basics up front; " +
+                    "strength and dormancy sit under More options inside it",
+                "\"Why this date?\" is now \"Schedule details\"; tap the > on the Water tab's card to open it",
+                "The Care tab is now Home, with a house icon, and a plant's Home tab is now Overview"
+            ),
+            added = listOf(
+                "Add the Care widget to your home screen to see which plants need water today"
+            )
+        ),
         ReleaseNotes(
             versionCode = 625,
             versionName = "0.43.0",

@@ -10,9 +10,9 @@ watering intervals from the user's own feedback.
 
 ## Tech Stack
 - Kotlin · Jetpack Compose + Material 3 (nature palette) · MVVM + Repository
-- Room (SQLite, offline-first) · DataStore (prefs) · WorkManager + NotificationManager · Coil 2
+- Room (SQLite, offline-first) · DataStore (prefs) · WorkManager + NotificationManager · Coil 2 · Glance 1.2 (Care widget)
 - Compose Navigation (type-safe `Screen` sealed class) · manual DI via `YaptApplication` lazy singletons (no Hilt)
-- Build: AGP 9.4.1, Kotlin plugins 2.4.20, KSP 2.3.12, Gradle 9.9.1, Compose BOM 2026.09.00; compileSdk 37 / targetSdk 35 / minSdk 26
+- Build: AGP 9.4.1, Kotlin plugins 2.4.21, KSP 2.3.14, Gradle 9.9.3, Compose BOM 2026.11.01; compileSdk 37.1 / targetSdk 35 / minSdk 26
 
 ## Commands
 ```bash
