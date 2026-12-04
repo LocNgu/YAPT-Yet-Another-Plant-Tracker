@@ -287,13 +287,16 @@ class AddPlantWizardScreenTest {
         val viewModel = launch()
         composeTestRule.onNodeWithText(str(R.string.field_species)).performTextInput("monstéra")
 
-        composeTestRule.onNodeWithText("Monstera deliciosa").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Monstera").performClick()
+        // The IME opened by the text input shrinks the scrolling step (imePadding), so the suggestions
+        // can sit below the fold on a small screen: scroll to them as a user would before asserting.
+        composeTestRule.onNodeWithText("Monstera deliciosa").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Monstera").performScrollTo().performClick()
 
-        composeTestRule.onNodeWithText(str(R.string.preset_applied_note, "Monstera")).assertIsDisplayed()
+        composeTestRule.onNodeWithText(str(R.string.preset_applied_note, "Monstera"))
+            .performScrollTo().assertIsDisplayed()
         composeTestRule.runOnIdle { viewModel.goToStep(AddPlantStep.CARE) }
-        composeTestRule.onNodeWithText(str(R.string.preset_care_label)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(str(R.string.watering_interval_label, 7)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(str(R.string.preset_care_label)).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(str(R.string.watering_interval_label, 7)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -227,9 +227,9 @@ dependencies {
     testImplementation("app.cash.turbine:turbine:1.2.1")
     testImplementation("androidx.room:room-testing:2.8.5")
     // The Robolectric version and robolectricAndroidAllVersion change together. For a new Robolectric release use
-    // its API 33 android-all-instrumented version (a failing offline run names the jar it wants), then check
-    // build/robolectric-android-all holds it (technical ADR-0046, rules/ci-build.md).
-    val robolectricAndroidAllVersion = "13-robolectric-9030017-i7"
+    // its API 35 android-all-instrumented version (a failing offline run names the jar it wants), then check
+    // build/robolectric-android-all holds it (technical ADR-0046 and technical ADR-0048, rules/ci-build.md).
+    val robolectricAndroidAllVersion = "15-robolectric-14663667-2-i7"
     testImplementation("org.robolectric:robolectric:4.18.1")
     robolectricAndroidAll("org.robolectric:android-all-instrumented:$robolectricAndroidAllVersion")
     testImplementation("androidx.test:core:1.7.0")

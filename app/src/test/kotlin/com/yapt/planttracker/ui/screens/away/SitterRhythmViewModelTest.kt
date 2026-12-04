@@ -16,12 +16,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** The sitter-rhythm step (#899, product ADR-0065): live evaluation, and the choice saved on the trip only. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class SitterRhythmViewModelTest {
 
     @get:Rule

@@ -18,7 +18,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -26,7 +25,6 @@ import java.time.ZoneId
 /** Confirming a sitter visit from Care and Settings (#900, product ADR-0065), on slice 4's checklist and write path. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class ConfirmVisitViewModelTest {
 
     @get:Rule
