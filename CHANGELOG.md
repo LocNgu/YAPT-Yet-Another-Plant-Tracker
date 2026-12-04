@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Added
+- **Species presets for Add Plant** (#1002, product ADR-0091, amends the species clause of product ADR-0044) — typing a species on step 1 of the Add wizard suggests matching common houseplants (about 20, bundled offline; matched on common or botanical name, ignoring case and accents). Picking one sets the species and pre-fills the Care step with a watering interval (as the season-neutral base), fertilizing reminder and seasons, and for Aloe vera and String of pearls a winter dormancy window (shifted six months in the southern hemisphere; More options opens so it is visible). A note under the species field and a "Suggested starting values, adjust to your home" label on the Care step mark them as rough; everything stays editable and free-text species still works. Picking another preset replaces only values not changed by hand since; the pick and touched values survive process death. Add mode only: Edit and Add-from-Propagate get no suggestions. Nothing about the preset is stored on the plant. No schema change.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added
