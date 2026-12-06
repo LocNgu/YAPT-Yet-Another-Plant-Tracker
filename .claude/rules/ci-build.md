@@ -15,7 +15,7 @@ paths:
 
 # CI / Build rules
 
-## Toolchain (AGP 9.4.1 / Gradle 9.9.1 / Kotlin plugins 2.4.21 / KSP 2.3.14)
+## Toolchain (AGP 9.4.1 / Gradle 9.9.3 / Kotlin plugins 2.4.21 / KSP 2.3.14)
 - Compose BOM 2026.11.01 · compileSdk 37.1 · targetSdk 35 · minSdk 26.
 - **Kotlin and KSP versions needn't match.** KSP has its own release line (the `<kotlin>-<ksp>` scheme is legacy), so a Dependabot PR with different numbers isn't self-evidently broken; validate through CI. The KotlinX/MockK ↔ Kotlin stdlib coupling noted in `.github/dependabot.yml` is real.
 - **AGP 9 compiles Kotlin itself.** Never re-add `org.jetbrains.kotlin.android` (AGP 9 errors). Compose/serialization plugins stay at 2.4.21. Use `kotlin { compilerOptions { jvmTarget.set(JVM_17) } }`.
@@ -48,7 +48,7 @@ paths:
 - **Why:** Robolectric builds an application per test method, but the Room DB and the DataStore delegate are process-wide. The fire-and-forget launch raced test fixtures and rewrote `wateringBaseIntervalDays`.
 - **Two routes select it; the class name is load-bearing.**
   - Robolectric resolves `Test` + the manifest application's simple name before the manifest class.
-  - `app/src/test/resources/robolectric.properties` registers it explicitly (the same file also holds `sdk=33`, below).
+  - `app/src/test/resources/robolectric.properties` registers it explicitly (the same file also holds `sdk=35`, below).
   - Rename the class and you silently lose the first route, so keep the file in step.
 - **Rules:**
   - New app-start work goes inside `launchAppStartWork()` and gets its own direct test.
@@ -56,11 +56,12 @@ paths:
   - A test needing app-start behaviour calls the underlying function.
   - `TestYaptApplicationTest` guards which application is instantiated.
 
-## Robolectric SDK and offline jar (#1064, technical ADR-0046)
-- **One SDK:** `robolectric.properties` sets `sdk=33`, so every Robolectric class runs on API 33 and the suite needs a single `android-all-instrumented` jar. The 67 `@Config(sdk = [33])` annotations are redundant but kept.
+## Robolectric SDK and offline jar (#1064, technical ADR-0046, technical ADR-0048)
+- **One SDK:** `robolectric.properties` sets `sdk=35` (the app's targetSdk), so every Robolectric class runs on API 35 and the suite needs a single `android-all-instrumented` jar. Classes carry no `@Config(sdk = …)` pin.
 - **Offline:** the `robolectricAndroidAll` configuration and the `syncRobolectricAndroidAll` task in `app/build.gradle.kts` supply the jar; every `Test` task gets `robolectric.offline` and `robolectric.dependency.dir`; stays non-cacheable (technical ADR-0039).
 - **Failure modes:** a jar Gradle can't download fails the build at `syncRobolectricAndroidAll`; a jar Robolectric wants but the directory lacks fails the test with `Path is not a file: …/android-all-instrumented-<ver>.jar`. Neither falls back to Maven Central.
-- **Bump checklist (Robolectric upgrade, e.g. #1048):** change `org.robolectric:robolectric` and `robolectricAndroidAllVersion` together (the API 33 `android-all-instrumented` version of the new release; a failing run names the exact jar), run a full `testDebugUnitTest`, and check `app/build/robolectric-android-all` holds that jar. Dependabot can't bump the `val`.
+- **Bump checklist (Robolectric upgrade, e.g. #1048):** change `org.robolectric:robolectric` and `robolectricAndroidAllVersion` together (the API 35 `android-all-instrumented` version of the new release; a failing run names the exact jar), run a full `testDebugUnitTest`, and check `app/build/robolectric-android-all` holds that jar. `.github/dependabot.yml` ignores `android-all-instrumented` `>= 16` (API 36+ needs JDK 21; #1066 tried API 37 and failed 517 tests), so only same-API rebuilds of the jar are proposed.
+- **A targetSdk bump** moves `sdk=` in `robolectric.properties` and the jar together; going past API 35 needs JDK 21 in all CI jobs first.
 - **A class on another SDK** pins `@Config(sdk = …)` and must add that jar to `robolectricAndroidAll`, or it fails loudly.
 
 ## Pre-push gate and fast iteration (#684, #807)

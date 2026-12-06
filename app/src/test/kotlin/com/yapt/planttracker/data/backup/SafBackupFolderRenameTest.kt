@@ -18,13 +18,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class SafBackupFolderRenameTest {
 
     private val resolver = mockk<ContentResolver>(relaxed = true)

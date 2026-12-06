@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * Asserts the outcome #757's fix depends on: Robolectric hands unit tests an application whose
@@ -23,7 +22,6 @@ import org.robolectric.annotation.Config
  * a class that does not exist. Treat it as a guard on the end state, not on any one wiring mechanism.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class TestYaptApplicationTest {
 
     @Test
