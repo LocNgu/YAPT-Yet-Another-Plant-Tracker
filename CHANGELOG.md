@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Added
+- **Growing conditions** (#1003) — an optional "Growing conditions" section in Add/Edit Plant (on the details step of the Add wizard) records the light level (Low / Medium / Bright indirect / Direct sun), pot material (Plastic / Terracotta / Ceramic / Other) and pot diameter in whole centimetres (1–200, inline error outside it; empty = unset). Plant Detail's Overview tab shows only the values that are set, and nothing when none are. After a Repot logged from Plant Detail, an optional dialog offers to update the pot material and size (pre-filled; Skip changes nothing; Home, notification and widget repots stay one-tap). These facts are display-only and never feed watering or any schedule. Schema: DB 23 → 24 (`lightLevel`, `potMaterial`, `potDiameterCm`, all nullable); backup schema v27 (older backups import them as unset).
+
 ## [0.44.0] - 2026-12-01
 
 ### Added
