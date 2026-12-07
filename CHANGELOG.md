@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Added
+- **Collection insights page** (#1004, product ADR-0092) — Settings → Overviews → **Collection insights** summarises the last 30 days: plants watered late at least twice (opens the Water tab; away trips, dormancy and seasonal intervals are taken into account), care completed per type, and active health issues with how long they have run (opens the Issues tab). Empty sections say there is nothing to act on; hidden and archived plants are excluded. Read-only, no schema change.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added
