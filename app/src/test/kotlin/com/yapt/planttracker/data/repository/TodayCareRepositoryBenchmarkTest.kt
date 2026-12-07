@@ -28,7 +28,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.Executor
@@ -40,7 +39,6 @@ import java.util.concurrent.atomic.AtomicInteger
  * `YAPT_BENCH` line, which `app/build.gradle.kts` promotes to the console.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class TodayCareRepositoryBenchmarkTest {
 
     private lateinit var db: PlantDatabase

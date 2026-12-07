@@ -47,14 +47,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.util.concurrent.Executor
 
 /** Away mode (#898, product ADR-0065): planning, editing, cancelling and ending a trip; nothing here writes a plant. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class AwayModeViewModelTest {
 
     @get:Rule

@@ -30,7 +30,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.TimeZone
@@ -42,7 +41,6 @@ import java.util.TimeZone
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class QuickLogUseCasePropagateTest {
 
     private val originalTimeZone: TimeZone = TimeZone.getDefault()
