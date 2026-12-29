@@ -460,7 +460,8 @@ fun YaptNavGraph(
                         app.plantRepository,
                         plantId,
                         careLogId,
-                        app.awayPeriodRepository
+                        app.awayPeriodRepository,
+                        app.settingsDataStore
                     )
                 )
                 AddCareLogScreen(

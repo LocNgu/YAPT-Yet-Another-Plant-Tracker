@@ -45,8 +45,9 @@ internal class AdaptiveWateringObservation(
     /**
      * Which exclusions apply to one observed gap. Dormancy (product ADR-0044) and away (Away mode,
      * #897, product ADR-0065) behave the same for base and confidence; they differ in their trigger
-     * label (dormancy wins) and in the exit decrement (dormancy only). [awayPeriods] travels along so
-     * the history bootstrap can drop away-spanning gaps anywhere in history.
+     * label (dormancy wins), in the exit decrement (dormancy only), and in that an early "the plant
+     * needed it" lifts the away exclusion (product ADR-0093). [awayPeriods] travels along so the
+     * history bootstrap can drop away-spanning gaps anywhere in history, whatever their answer.
      */
     private data class GapExclusion(
         val dormancy: Boolean,
@@ -56,19 +57,41 @@ internal class AdaptiveWateringObservation(
         val any: Boolean get() = dormancy || away
     }
 
-    private suspend fun gapExclusion(plant: Plant, previous: Long, loggedAt: Long): GapExclusion {
+    private suspend fun gapExclusion(
+        plant: Plant,
+        feedback: WateringFeedback?,
+        previous: Long,
+        loggedAt: Long
+    ): GapExclusion {
         val awayPeriods = awayPeriodRepository?.getAll().orEmpty()
         return GapExclusion(
             dormancy = spansDormancy(plant, previous, loggedAt),
-            away = AwayPeriods.spansAway(awayPeriods, previous, loggedAt),
+            away = isExcludedByTrip(plant, feedback, previous, loggedAt, awayPeriods),
             awayPeriods = awayPeriods
+        )
+    }
+
+    /** [plant] must be the pre-observation row, so this judges the interval the reason gate asked about. */
+    private suspend fun isExcludedByTrip(
+        plant: Plant,
+        feedback: WateringFeedback?,
+        previous: Long,
+        loggedAt: Long,
+        awayPeriods: List<AwayPeriod>
+    ): Boolean {
+        if (!AwayPeriods.spansAway(awayPeriods, previous, loggedAt)) return false
+        val amplitude = dataStore?.seasonalAmplitudeOnce() ?: 0.0
+        return AwayPeriods.excludesGap(
+            spansTrip = true,
+            gapRanLong = CareSchedule.isWateringGapLongFor(plant, previous, loggedAt, amplitude),
+            feedback = feedback
         )
     }
 
     /**
      * Suppress feedback to `null` when the gap from [loggedAt]'s own chronological predecessor
      * overlaps [plant]'s dormancy window (#699/#761, product ADR-0044 — #776, P2-c), or an away trip
-     * (#897, product ADR-0065 — the same strip, through [AwayPeriods.spansAway]). The quick-log
+     * excludes it (#897, product ADR-0065 and ADR-0093, through [AwayPeriods.excludesGap]). The quick-log
      * surfaces already gate their reason prompt on this condition, but this is defense in depth: a
      * persisted [WateringFeedback] on a dormancy-spanning log would still enter a later
      * [CareSchedule.correctionStreak] window even though this observation's own base and confidence
@@ -83,18 +106,24 @@ internal class AdaptiveWateringObservation(
      * This lookup runs before the insert, while [observe] runs after it. Both use
      * [CareLogRepository.getLastWateringBefore]; the inserted log cannot be its own strictly earlier
      * predecessor. This preserves the quick path's original two-query ordering (#776, P2-c).
+     *
+     * [isStoredAnswer] is for an edit that keeps both the calendar day and an already accepted "the plant
+     * needed it": the trip rule isn't applied again, because the interval may since have shortened
+     * because of that very log, which would now read as long. Dormancy is still checked.
      */
     @Suppress("ReturnCount")
     suspend fun feedbackForLog(
         plant: Plant,
         feedback: WateringFeedback?,
         loggedAt: Long,
-        excludeLogId: Long? = null
+        excludeLogId: Long? = null,
+        isStoredAnswer: Boolean = false
     ): WateringFeedback? {
         if (feedback == null) return null
         val previous = careLogRepository.getLastWateringBefore(plant.id, loggedAt, excludeLogId)?.loggedAt
             ?: return feedback
-        return feedback.takeUnless { gapExclusion(plant, previous, loggedAt).any }
+        val exclusion = gapExclusion(plant, feedback, previous, loggedAt)
+        return feedback.takeUnless { exclusion.dormancy || (exclusion.away && !isStoredAnswer) }
     }
 
     /**
@@ -136,7 +165,7 @@ internal class AdaptiveWateringObservation(
     ): Suggestion? {
         val current = plant.wateringIntervalDays ?: return null
         val previous = careLogRepository.getLastWateringBefore(plant.id, loggedAt)?.loggedAt ?: return null
-        val exclusion = gapExclusion(plant, previous, loggedAt)
+        val exclusion = gapExclusion(plant, feedback, previous, loggedAt)
         val actual = CareSchedule.daysBetween(previous, loggedAt)
         if (actual <= 0 && !exclusion.any) return null
         val observationFeedback = feedback.takeUnless { exclusion.any }
@@ -189,8 +218,8 @@ internal class AdaptiveWateringObservation(
      *
      * A gap spanning dormancy is excluded from base learning through the same `frozen` mechanism as
      * a REPOT freeze, but its adjustment trigger is DORMANCY_EXCLUDED rather than
-     * FROZEN_POST_REPOT. A gap spanning an away trip (#897, product ADR-0065) takes the identical
-     * path with an AWAY_EXCLUDED label, ranked below dormancy and above the REPOT freeze, and never
+     * FROZEN_POST_REPOT. A gap excluded by an away trip (#897, product ADR-0065 and ADR-0093) takes the
+     * identical path with an AWAY_EXCLUDED label, ranked below dormancy and above the REPOT freeze, and never
      * triggers the exit decrement. It **also suppresses the confidence transition** (#776, P1-b): a short gap
      * entirely within the dormant window can satisfy `gapAgrees()` and would otherwise raise
      * confidence despite testing nothing about the schedule. `frozen` alone does not suppress that

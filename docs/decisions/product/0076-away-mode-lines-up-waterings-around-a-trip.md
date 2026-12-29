@@ -1,6 +1,6 @@
 # Product ADR-0076: Away mode lines up waterings around a trip — hold for the last day, bring forward on it
 
-**Status**: accepted
+**Status**: accepted — the clause that the next gap after a trip is always `AWAY_EXCLUDED` amended by [ADR-0093](0093-early-watering-after-a-trip-still-counts.md)
 
 **Date**: 2026-10-30
 

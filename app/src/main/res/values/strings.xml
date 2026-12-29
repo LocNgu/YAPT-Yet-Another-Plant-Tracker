@@ -900,7 +900,7 @@
     <string name="interval_auto_applied_snackbar">Watering interval updated to %1$d days</string>
     <!-- Away mode (#898, product ADR-0065) -->
     <string name="away_section_title">Away mode</string>
-    <string name="away_section_intro">Pause reminders while you travel. Days you are away also stay out of how YAPT learns each plant\'s watering interval.</string>
+    <string name="away_section_intro">Pause reminders while you travel. Waterings around a trip don\'t change a plant\'s watering interval, unless you say the plant needed water sooner.</string>
     <string name="away_row_title">Trip</string>
     <string name="away_status_none">No trip planned</string>
     <string name="away_status_planned">%1$s – %2$s · reminders resume %3$s</string>

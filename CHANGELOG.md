@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Fixed
+- **An early watering after a trip can teach the interval again** (#1078, product ADR-0093) — a watering gap that overlaps an Away mode trip now counts when the plant needed it and the gap is no longer than the interval: "Why now?" is asked on Plant Detail, Home, Plant List and Calendar, "Soil was already too dry" is offered on Log watering, and "The plant needed it" shortens the interval as it would without a trip. Late, unanswered, sitter and bulk waterings around a trip still change nothing, and waterings already logged are not re-evaluated. No schema change.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added

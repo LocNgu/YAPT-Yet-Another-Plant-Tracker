@@ -27,6 +27,9 @@ class PlantDetailScreenGateSoilTooDryTest {
     private val early = millisAt(LocalDate.of(2026, 6, 11))
     private val late = millisAt(LocalDate.of(2026, 6, 25))
 
+    private val midGapTrip =
+        AwayPeriod(id = 1L, firstDay = LocalDate.of(2026, 6, 9), lastDay = LocalDate.of(2026, 6, 10))
+
     private val plant = Plant(id = 1L, name = "Fern", wateringIntervalDays = 7, createdAt = 0L, updatedAt = 0L)
 
     private fun inputs(
@@ -59,9 +62,35 @@ class PlantDetailScreenGateSoilTooDryTest {
     }
 
     @Test
-    fun `option is hidden when the gap spans an away trip`() {
-        val trip = AwayPeriod(id = 1L, firstDay = LocalDate.of(2026, 6, 10), lastDay = LocalDate.of(2026, 6, 12))
-        assertFalse(isSoilTooDryOptionVisible(inputs(trips = listOf(trip)), previousWateringAt, onSchedule))
+    fun `an away trip doesn't hide the option unless the gap is late`() {
+        val trips = listOf(midGapTrip)
+        assertTrue(isSoilTooDryOptionVisible(inputs(trips = trips), previousWateringAt, early))
+        assertTrue(isSoilTooDryOptionVisible(inputs(trips = trips), previousWateringAt, onSchedule))
+        assertFalse(isSoilTooDryOptionVisible(inputs(trips = trips), previousWateringAt, late))
+    }
+
+    @Test
+    fun `an early pick across a trip asks why, and a tick logs that the plant needed it`() {
+        val inputs = inputs(trips = listOf(midGapTrip))
+        assertEquals(WateringGateResult.AskReason, evaluateWateringGate(inputs, early, previousWateringAt, false))
+        assertEquals(
+            WateringGateResult.Log(WateringReason.PLANT_NEEDED_IT),
+            evaluateWateringGate(inputs, early, previousWateringAt, true)
+        )
+    }
+
+    @Test
+    fun `an on-schedule or late pick across a trip asks nothing`() {
+        val inputs = inputs(trips = listOf(midGapTrip))
+        assertEquals(WateringGateResult.Log(null), evaluateWateringGate(inputs, onSchedule, previousWateringAt, false))
+        assertEquals(WateringGateResult.Log(null), evaluateWateringGate(inputs, late, previousWateringAt, true))
+    }
+
+    @Test
+    fun `dormancy still wins over a trip`() {
+        val inputs = inputs(plant.copy(dormancyStartMonth = 6, dormancyEndMonth = 7), listOf(midGapTrip))
+        assertFalse(isSoilTooDryOptionVisible(inputs, previousWateringAt, early))
+        assertEquals(WateringGateResult.Log(null), evaluateWateringGate(inputs, early, previousWateringAt, true))
     }
 
     @Test
