@@ -342,7 +342,7 @@ internal class AdaptiveWateringObservation(
      * layer onto it. An exit row would also falsely claim normal per-step exit evaluation occurred.
      * This precedence was resolved by design in #779 and tested in #776.
      *
-     * The same holds for an away-spanning observation (#897, product ADR-0065): its provenance row is
+     * The same holds for an away-excluded observation (#897, product ADR-0065): its provenance row is
      * AWAY_EXCLUDED, with `before == after` and no exit row. When a gap spans both dormancy and an
      * away trip, one DORMANCY_EXCLUDED row records it (dormancy wins the label).
      */
