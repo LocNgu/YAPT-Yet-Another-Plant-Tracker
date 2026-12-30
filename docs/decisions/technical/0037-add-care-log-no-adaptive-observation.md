@@ -1,6 +1,6 @@
 # Technical ADR-0037: Add Care Log no longer observes WATER logs or hands back a suggestion
 
-**Status**: accepted
+**Status**: accepted — the clause that Add Care Log builds the observation with no `dataStore` amended by [product ADR-0093](../product/0093-early-watering-after-a-trip-still-counts.md)
 
 **Date**: 2026-10-06
 

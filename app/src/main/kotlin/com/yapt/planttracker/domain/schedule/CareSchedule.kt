@@ -185,6 +185,22 @@ object CareSchedule {
     fun isWateringGapLongAt(lastWateredAt: Long?, effectiveIntervalDays: Int?, chosenDate: Long): Boolean =
         wateringGapRanLong(lastWateredAt, effectiveIntervalDays, chosenDate)
 
+    /** [isWateringGapLongAt] against [plant]'s effective interval in the season of [chosenDate]. */
+    fun isWateringGapLongFor(
+        plant: Plant,
+        lastWateredAt: Long?,
+        chosenDate: Long,
+        seasonalAmplitude: Double
+    ): Boolean = isWateringGapLongAt(
+        lastWateredAt,
+        effectiveWateringIntervalDaysForDisplay(
+            plant = plant,
+            nowDate = chosenDate.toLocalDate(),
+            seasonalAmplitude = seasonalAmplitude
+        ),
+        chosenDate
+    )
+
     /**
      * [computeWateringDue]'s result: the usual [DueStatus], the #630 reschedule delta, and (#720)
      * the pre-override [computedNextDueAt] itself — carried out so [PlantCareStatus

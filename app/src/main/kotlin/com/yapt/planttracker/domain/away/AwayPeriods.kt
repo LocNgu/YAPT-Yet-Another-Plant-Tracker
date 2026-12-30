@@ -2,6 +2,7 @@ package com.yapt.planttracker.domain.away
 
 import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.SitterVisit
+import com.yapt.planttracker.domain.model.WateringFeedback
 import com.yapt.planttracker.util.toLocalDate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -27,8 +28,8 @@ object AwayPeriods {
         periods.any { date in it.firstDay..it.lastDay }
 
     /**
-     * Whether any trip overlaps the inclusive local-day range from [fromMillis] to [toMillis]. This is
-     * the single predicate every exclusion uses. A span that doesn't run forward is never "away".
+     * Whether any trip overlaps the inclusive local-day range from [fromMillis] to [toMillis]. A span
+     * that doesn't run forward is never "away". Overlap alone doesn't exclude a gap: see [excludesGap].
      */
     fun spansAway(periods: List<AwayPeriod>, fromMillis: Long, toMillis: Long): Boolean {
         if (toMillis <= fromMillis) return false
@@ -36,6 +37,16 @@ object AwayPeriods {
         val toDay = toMillis.toLocalDate()
         return periods.any { it.firstDay <= toDay && it.lastDay >= fromDay }
     }
+
+    /**
+     * Whether a gap is kept out of learning because of a trip (product ADR-0093), shared by the reason
+     * gates and the observation so they can't disagree. A trip can delay a watering but can't dry a plant
+     * out early, so "the plant needed it" ([WateringFeedback.TOO_LATE]) on a gap that didn't run long
+     * still counts. A gate passes [WateringFeedback.TOO_LATE] to ask "could any answer count?".
+     * [gapRanLong] must come from [com.yapt.planttracker.domain.schedule.CareSchedule.isWateringGapLongFor].
+     */
+    fun excludesGap(spansTrip: Boolean, gapRanLong: Boolean, feedback: WateringFeedback?): Boolean =
+        spansTrip && (gapRanLong || feedback != WateringFeedback.TOO_LATE)
 
     /** The earliest trip that hasn't ended yet: the one in progress, else the next one. */
     fun currentOrUpcoming(periods: List<AwayPeriod>, today: LocalDate): AwayPeriod? =

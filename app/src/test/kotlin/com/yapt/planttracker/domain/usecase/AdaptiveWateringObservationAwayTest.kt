@@ -15,6 +15,8 @@ import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.WateringAdjustment
 import com.yapt.planttracker.domain.model.WateringAdjustmentTrigger
 import com.yapt.planttracker.domain.model.WateringFeedback
+import com.yapt.planttracker.domain.schedule.SeasonalAmplitude
+import com.yapt.planttracker.ui.screens.plantdetail.isChosenDateGapLong
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -23,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
@@ -216,7 +219,7 @@ class AdaptiveWateringObservationAwayTest {
 
         val result = observation().observe(
             plant(confidence = 3),
-            feedback = WateringFeedback.TOO_LATE,
+            feedback = null,
             loggedAt = backdated,
             displayNow = entryDay
         )
@@ -330,6 +333,175 @@ class AdaptiveWateringObservationAwayTest {
         )
 
         assertEquals(listOf(WateringAdjustmentTrigger.WATER_NEUTRAL), recorded.map { it.trigger })
+    }
+
+    // ---- an early "the plant needed it" still counts (product ADR-0093) ----
+
+    private val shortTrip =
+        AwayPeriod(id = 3L, firstDay = LocalDate.of(2026, 6, 4), lastDay = LocalDate.of(2026, 6, 7))
+
+    private data class Outcome(
+        val suggestion: AdaptiveWateringObservation.Suggestion?,
+        val rows: List<WateringAdjustment>,
+        val kept: WateringFeedback?
+    )
+
+    private suspend fun observeReported(
+        periods: List<AwayPeriod>,
+        feedback: WateringFeedback?,
+        day: Int = 13,
+        subject: Plant = plant(confidence = 3).copy(wateringIntervalDays = 17)
+    ): Outcome {
+        val rows = recordAdjustments()
+        val previous = millisAt(2026, 6, 1)
+        val loggedAt = millisAt(2026, 6, day)
+        predecessor(loggedAt, previous)
+        predecessor(loggedAt, previous, excludeLogId = null)
+        val observation = observation(periods)
+        val kept = observation.feedbackForLog(subject, feedback, loggedAt)
+        return Outcome(observation.observe(subject, kept, loggedAt, loggedAt), rows.toList(), kept)
+    }
+
+    @Test
+    fun `17-day plant watered early after a 4-day trip shortens exactly as with no trip`() = runTest {
+        val without = observeReported(emptyList(), WateringFeedback.TOO_LATE)
+        val with = observeReported(listOf(shortTrip), WateringFeedback.TOO_LATE)
+
+        assertEquals(without, with)
+        assertEquals(WateringFeedback.TOO_LATE, with.kept)
+        assertEquals(listOf(WateringAdjustmentTrigger.WATER_TOO_LATE), with.rows.map { it.trigger })
+        assertTrue(with.rows.single().afterIntervalDays < 17)
+        assertTrue(with.suggestion!!.intervalDays < 17)
+    }
+
+    @Test
+    fun `an early watering across a trip with no answer moves nothing`() = runTest {
+        val outcome = observeReported(listOf(shortTrip), feedback = null)
+
+        assertNull(outcome.suggestion)
+        assertEquals(listOf(WateringAdjustmentTrigger.AWAY_EXCLUDED), outcome.rows.map { it.trigger })
+        verifyNoPlantRowWrite(plantRepo)
+    }
+
+    @Test
+    fun `a gap exactly as long as the interval still counts`() = runTest {
+        val outcome = observeReported(listOf(shortTrip), WateringFeedback.TOO_LATE, day = 18)
+
+        assertEquals(WateringFeedback.TOO_LATE, outcome.kept)
+        assertEquals(listOf(WateringAdjustmentTrigger.WATER_TOO_LATE), outcome.rows.map { it.trigger })
+    }
+
+    @Test
+    fun `one day late is excluded even within tolerance`() = runTest {
+        val outcome = observeReported(listOf(shortTrip), WateringFeedback.TOO_LATE, day = 19)
+
+        assertNull(outcome.kept)
+        assertEquals(listOf(WateringAdjustmentTrigger.AWAY_EXCLUDED), outcome.rows.map { it.trigger })
+    }
+
+    @Test
+    fun `a qualifying answer during a repot freeze is labelled as frozen`() = runTest {
+        val frozen = plant(confidence = 3)
+            .copy(wateringIntervalDays = 17, wateringFreezeUntil = millisAt(2026, 7, 1))
+
+        val outcome = observeReported(listOf(shortTrip), WateringFeedback.TOO_LATE, subject = frozen)
+
+        assertEquals(listOf(WateringAdjustmentTrigger.FROZEN_POST_REPOT), outcome.rows.map { it.trigger })
+    }
+
+    @Test
+    fun `with no watering interval the answer is kept and the model does not move`() = runTest {
+        val noInterval = plant(confidence = 3).copy(wateringIntervalDays = null)
+
+        val outcome = observeReported(listOf(shortTrip), WateringFeedback.TOO_LATE, subject = noInterval)
+
+        assertEquals(WateringFeedback.TOO_LATE, outcome.kept)
+        assertEquals(emptyList<WateringAdjustment>(), outcome.rows)
+        verifyNoPlantRowWrite(plantRepo)
+    }
+
+    @Test
+    fun `length is judged in the season of the logged date`() = runTest {
+        // Strong curve, northern hemisphere: the same 14-day gap on a 17-day base is long in July, not in January.
+        val seasonal = plant(confidence = 3).copy(wateringIntervalDays = 17, wateringBaseIntervalDays = 17.0)
+        coEvery { awayPeriodRepo.getAll() } returns listOf(
+            AwayPeriod(id = 4L, firstDay = LocalDate.of(2026, 7, 3), lastDay = LocalDate.of(2026, 7, 4)),
+            AwayPeriod(id = 5L, firstDay = LocalDate.of(2027, 1, 3), lastDay = LocalDate.of(2027, 1, 4))
+        )
+        val observation = AdaptiveWateringObservation(
+            plantRepo,
+            careLogRepo,
+            dataStoreWithAmplitude("STRONG"),
+            wateringAdjustmentRepo,
+            awayPeriodRepo
+        )
+
+        val gaps = listOf(
+            millisAt(2026, 7, 1) to millisAt(2026, 7, 15),
+            millisAt(2027, 1, 1) to millisAt(2027, 1, 15)
+        )
+        val stripped = gaps.map { (previous, loggedAt) ->
+            predecessor(loggedAt, previous)
+            val gateSaysLong = isChosenDateGapLong(seasonal, previous, loggedAt, SeasonalAmplitude.STRONG.value)
+            val kept = observation.feedbackForLog(seasonal, WateringFeedback.TOO_LATE, loggedAt)
+
+            assertEquals(gateSaysLong, kept == null)
+            kept == null
+        }
+
+        assertEquals(listOf(true, false), stripped)
+    }
+
+    @Test
+    fun `an already accepted answer is kept on re-save even once the gap reads as long`() = runTest {
+        val loggedAt = millisAt(2026, 6, 13)
+        predecessor(loggedAt, millisAt(2026, 6, 1), excludeLogId = 42L)
+        val shortened = plant().copy(wateringIntervalDays = 10)
+
+        val judged = observation(listOf(shortTrip))
+            .feedbackForLog(shortened, WateringFeedback.TOO_LATE, loggedAt, excludeLogId = 42L)
+        val kept = observation(listOf(shortTrip)).feedbackForLog(
+            shortened,
+            WateringFeedback.TOO_LATE,
+            loggedAt,
+            excludeLogId = 42L,
+            isStoredAnswer = true
+        )
+
+        assertNull(judged)
+        assertEquals(WateringFeedback.TOO_LATE, kept)
+    }
+
+    @Test
+    fun `a stored answer is still stripped when the gap spans dormancy`() = runTest {
+        val loggedAt = millisAt(2026, 6, 13)
+        predecessor(loggedAt, millisAt(2026, 6, 1), excludeLogId = 42L)
+        val dormant = plant(dormancyStartMonth = 6, dormancyEndMonth = 7)
+
+        val result = observation(listOf(shortTrip)).feedbackForLog(
+            dormant,
+            WateringFeedback.TOO_LATE,
+            loggedAt,
+            excludeLogId = 42L,
+            isStoredAnswer = true
+        )
+
+        assertNull(result)
+    }
+
+    @Test
+    fun `when the bootstrap wins on a qualifying answer it writes no AWAY_EXCLUDED row`() = runTest {
+        val recorded = recordAdjustments()
+        val previous = millisAt(2026, 6, 29)
+        val loggedAt = millisAt(2026, 7, 3)
+        predecessor(loggedAt, previous)
+        coEvery { careLogRepo.getWaterLogTimestampsAscending(1L) } returns listOf(
+            millisAt(2026, 6, 1), millisAt(2026, 6, 8), millisAt(2026, 6, 15), millisAt(2026, 6, 22), previous, loggedAt
+        )
+
+        observation().observe(plant(confidence = null), WateringFeedback.TOO_LATE, loggedAt, loggedAt)
+
+        assertEquals(listOf(WateringAdjustmentTrigger.HISTORY_BOOTSTRAP), recorded.map { it.trigger })
     }
 
     // ---- bootstrap ----

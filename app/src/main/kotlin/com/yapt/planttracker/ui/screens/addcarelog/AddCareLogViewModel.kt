@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -16,6 +18,7 @@ import com.yapt.planttracker.domain.model.CareType
 import com.yapt.planttracker.domain.model.FertilizerType
 import com.yapt.planttracker.domain.model.WateringFeedback
 import com.yapt.planttracker.domain.usecase.AdaptiveWateringObservation
+import com.yapt.planttracker.util.toLocalDate
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
@@ -24,19 +27,21 @@ import kotlinx.coroutines.launch
 // Edit-only (#532, part 3): the screen opens an existing log by [careLogId] and never changes its type.
 // New logs come from the in-pane actions via QuickLogUseCase.
 // It never observes a WATER log or hands back an interval suggestion (technical ADR-0037); only the
-// dormancy feedback strip of the shared path applies.
+// dormancy and away feedback strip of the shared path applies.
 class AddCareLogViewModel(
     private val careLogRepository: CareLogRepository,
     private val plantRepository: PlantRepository,
     private val plantId: Long,
     private val careLogId: Long,
-    awayPeriodRepository: AwayPeriodRepository? = null
+    awayPeriodRepository: AwayPeriodRepository? = null,
+    // Only for the seasonal strength the away rule judges the gap with (product ADR-0093).
+    dataStore: DataStore<Preferences>? = null
 ) : ViewModel() {
 
     private val adaptiveObservation = AdaptiveWateringObservation(
         plantRepository,
         careLogRepository,
-        dataStore = null,
+        dataStore = dataStore,
         wateringAdjustmentRepository = null,
         awayPeriodRepository = awayPeriodRepository
     )
@@ -56,6 +61,7 @@ class AddCareLogViewModel(
     var selectedFeedback by mutableStateOf<WateringFeedback?>(null)
     var selectedFertilizerType by mutableStateOf(FertilizerType.UNSPECIFIED)
     private var customReminderId: Long? = null
+    private var storedLog: CareLog? = null
 
     // false until the async load completes; used to key DatePickerState and gate the form.
     var isLoaded by mutableStateOf(false)
@@ -75,6 +81,7 @@ class AddCareLogViewModel(
                 _events.emit(Event.NavigateBack)
                 return@launch
             }
+            storedLog = log
             careType = log.careType
             notes = log.notes ?: ""
             photoUri = log.photoUri
@@ -136,7 +143,20 @@ class AddCareLogViewModel(
     private suspend fun feedbackForLog(): WateringFeedback? {
         if (careType != CareType.WATER) return null
         val plant = plantRepository.getPlantById(plantId).first() ?: return selectedFeedback
-        return adaptiveObservation.feedbackForLog(plant, selectedFeedback, loggedAt, careLogId)
+        return adaptiveObservation.feedbackForLog(
+            plant,
+            selectedFeedback,
+            loggedAt,
+            careLogId,
+            isStoredAnswer = isStoredNeededItAnswer()
+        )
+    }
+
+    private fun isStoredNeededItAnswer(): Boolean {
+        val stored = storedLog ?: return false
+        return stored.wateringFeedback == WateringFeedback.TOO_LATE &&
+            selectedFeedback == WateringFeedback.TOO_LATE &&
+            stored.loggedAt.toLocalDate() == loggedAt.toLocalDate()
     }
 
     @StringRes
@@ -156,10 +176,18 @@ class AddCareLogViewModel(
         private val plantRepository: PlantRepository,
         private val plantId: Long,
         private val careLogId: Long,
-        private val awayPeriodRepository: AwayPeriodRepository
+        private val awayPeriodRepository: AwayPeriodRepository,
+        private val dataStore: DataStore<Preferences>
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            AddCareLogViewModel(careLogRepository, plantRepository, plantId, careLogId, awayPeriodRepository) as T
+            AddCareLogViewModel(
+                careLogRepository,
+                plantRepository,
+                plantId,
+                careLogId,
+                awayPeriodRepository,
+                dataStore
+            ) as T
     }
 }
