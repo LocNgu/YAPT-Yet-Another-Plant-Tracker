@@ -33,7 +33,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * Exercises [QuickLogUseCase.completeCustomReminder] — the single "Mark done" write behind the Care
@@ -42,7 +41,6 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class QuickLogUseCaseCustomReminderTest {
 
     private lateinit var db: PlantDatabase

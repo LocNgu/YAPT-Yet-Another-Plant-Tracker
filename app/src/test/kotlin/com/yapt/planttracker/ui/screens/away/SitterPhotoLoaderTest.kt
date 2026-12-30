@@ -4,11 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** Every stored cover-photo format resolves to a URI the sitter PDF can open (#899). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class SitterPhotoLoaderTest {
 
     @Test

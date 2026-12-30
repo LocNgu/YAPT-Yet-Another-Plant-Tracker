@@ -1,6 +1,6 @@
 # Technical ADR-0038: Away periods are calendar-day rows with stored visits, one shared predicate, and a worker-side gate
 
-**Status**: accepted
+**Status**: accepted — the clause that `spansAway` alone drives the gates amended by [product ADR-0093](../product/0093-early-watering-after-a-trip-still-counts.md)
 
 **Date**: 2026-10-15
 

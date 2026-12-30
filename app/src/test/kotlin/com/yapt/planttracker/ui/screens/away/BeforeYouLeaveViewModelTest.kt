@@ -3,6 +3,7 @@ package com.yapt.planttracker.ui.screens.away
 import com.yapt.planttracker.domain.away.AWAY_BANNER_LEAD_DAYS
 import com.yapt.planttracker.domain.model.CareLog
 import com.yapt.planttracker.domain.model.CareType
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.domain.model.WateringAdjustmentTrigger
 import com.yapt.planttracker.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,7 +23,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 /**
@@ -32,7 +32,6 @@ import java.time.LocalDate
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class BeforeYouLeaveViewModelTest {
 
     @get:Rule
@@ -90,6 +89,13 @@ class BeforeYouLeaveViewModelTest {
 
     @Test
     fun `without a trip there is nothing to offer`() = runTest {
+        assertEquals(BeforeYouLeaveUiState.NotAvailable, viewModel().uiState.value)
+    }
+
+    @Test
+    fun `it is not available for a trip nobody waters`() = runTest {
+        fixture.addTrip(fixture.today.plusDays(1), fixture.today.plusDays(10), wateredBy = WateredBy.NOBODY)
+
         assertEquals(BeforeYouLeaveUiState.NotAvailable, viewModel().uiState.value)
     }
 

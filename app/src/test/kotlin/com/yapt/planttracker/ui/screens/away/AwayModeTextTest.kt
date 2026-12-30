@@ -11,13 +11,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.util.Locale
 import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class AwayModeTextTest {
 
     private lateinit var originalZone: TimeZone
@@ -94,6 +92,18 @@ class AwayModeTextTest {
         assertEquals(
             "Removed 3 sitter visits that fell outside your trip",
             context.awayEventText(AwayModeEvent.VisitsRemoved(3), today)
+        )
+    }
+
+    @Test
+    fun `visits removed by a switch to nobody keep their own wording alone and join the others`() {
+        assertEquals(
+            "Removed 2 planned sitter visits",
+            context.awayEventText(AwayModeEvent.VisitsRemoved(count = 0, plannedCount = 2), today)
+        )
+        assertEquals(
+            "Removed 3 sitter visits that fell outside your trip. Removed 1 planned sitter visit",
+            context.awayEventText(AwayModeEvent.VisitsRemoved(count = 3, plannedCount = 1), today)
         )
     }
 }

@@ -13,7 +13,7 @@ import java.time.LocalDate
 
 /** The sitter-flow copy helpers (#899): the "Ask your sitter" text, name lists and the day picker rule. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "en-rUS")
+@Config(qualifiers = "en-rUS")
 class SitterTextTest {
 
     private val context = ApplicationProvider.getApplicationContext<Application>()

@@ -8,19 +8,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class MigrationTest22To23 {
 
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), PlantDatabase::class.java)
-
-    @Test
-    fun `database version is 23`() {
-        assertEquals(23, PlantDatabase.DB_VERSION)
-    }
 
     @Test
     fun `migration adds a null wateringAmplitudeOverride and keeps every existing row intact`() {

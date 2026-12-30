@@ -1,6 +1,6 @@
 # Technical ADR-0046: Robolectric runs offline from a Gradle-resolved android-all jar pinned to one SDK
 
-**Status**: accepted
+**Status**: accepted — API 33 clause superseded by [ADR-0048](0048-robolectric-sdk-follows-targetsdk-api-35.md)
 
 **Date**: 2026-11-28
 

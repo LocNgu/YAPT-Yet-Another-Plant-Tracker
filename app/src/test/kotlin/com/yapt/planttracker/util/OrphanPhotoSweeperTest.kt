@@ -19,7 +19,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.File
 
 private const val PACKAGE_NAME = "com.yapt.planttracker"
@@ -75,7 +74,6 @@ class OrphanPhotoSweeperNormalizationTest {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class OrphanPhotoSweeperTest {
 
     private lateinit var db: PlantDatabase

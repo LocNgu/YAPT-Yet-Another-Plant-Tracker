@@ -21,6 +21,7 @@ import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.domain.today.TodayCareKind
 import com.yapt.planttracker.domain.today.TodayCareTask
 import com.yapt.planttracker.domain.today.TodayQueueSnapshot
@@ -51,6 +52,7 @@ class AwayModeBannerTest {
     private var imBackCalls = 0
     private var planVisitCalls = 0
     private var beforeLeaveCalls = 0
+    private var tripPlanCalls = 0
 
     private fun trip(first: LocalDate, last: LocalDate) = AwayPeriod(id = 3L, firstDay = first, lastDay = last)
 
@@ -59,8 +61,11 @@ class AwayModeBannerTest {
             AwayModeBannerContent(
                 AwayModeUiState(today, periods),
                 onImBack = { imBackCalls++ },
-                onPlanVisit = { planVisitCalls++ },
-                onBeforeYouLeave = { beforeLeaveCalls++ }
+                navigation = AwayModeNavigation(
+                    onPlanVisit = { planVisitCalls++ },
+                    onBeforeYouLeave = { beforeLeaveCalls++ },
+                    onTripPlan = { tripPlanCalls++ }
+                )
             )
         }
     }
@@ -78,6 +83,27 @@ class AwayModeBannerTest {
         composeTestRule.onNodeWithText("I'm back").performClick()
 
         assertEquals(1, imBackCalls)
+    }
+
+    @Test
+    fun aTripNobodyWatersOffersItsPlanAndNoSitterActions() {
+        setBanner(listOf(trip(today.plusDays(1), today.plusDays(8)).copy(wateredBy = WateredBy.NOBODY)))
+
+        composeTestRule.onNodeWithText("Trip plan").assertIsDisplayed().performClick()
+
+        assertEquals(1, tripPlanCalls)
+        composeTestRule.onNodeWithText("Before you leave").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Plan a sitter visit").assertDoesNotExist()
+        composeTestRule.onNodeWithText("I'm back").assertDoesNotExist()
+    }
+
+    @Test
+    fun whileAwayATripNobodyWatersOffersThePlanAndImBack() {
+        setBanner(listOf(trip(today.minusDays(2), today.plusDays(8)).copy(wateredBy = WateredBy.NOBODY)))
+
+        composeTestRule.onNodeWithText("Trip plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("I'm back").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Plan a sitter visit").assertDoesNotExist()
     }
 
     @Test

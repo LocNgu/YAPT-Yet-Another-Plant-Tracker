@@ -10,6 +10,7 @@ import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -19,11 +20,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class AwayPeriodRepositoryTest {
 
     private lateinit var db: PlantDatabase
@@ -70,6 +69,17 @@ class AwayPeriodRepositoryTest {
         val stored = repository.getAll().single()
 
         assertEquals(AwayPeriod(id, oct10, oct20, 7, 5_000L), stored)
+    }
+
+    @Test
+    fun `who waters round-trips and an unknown value reads as a sitter`() = runTest {
+        repository.addPeriod(period(oct10, oct20).copy(wateredBy = WateredBy.NOBODY))
+        assertEquals(WateredBy.NOBODY, repository.getAll().single().wateredBy)
+
+        val entity = db.awayPeriodDao().getAllPeriods().single()
+        db.awayPeriodDao().updatePeriod(entity.copy(wateredBy = "A_ROBOT"))
+
+        assertEquals(WateredBy.SITTER, repository.getAll().single().wateredBy)
     }
 
     @Test

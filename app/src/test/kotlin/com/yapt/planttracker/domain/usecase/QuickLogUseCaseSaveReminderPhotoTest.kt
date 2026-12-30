@@ -30,7 +30,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * [QuickLogUseCase.saveReminderPhoto] is the one photo-reminder save shared by Plant List, Calendar,
@@ -39,7 +38,6 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class QuickLogUseCaseSaveReminderPhotoTest {
 
     private lateinit var db: PlantDatabase

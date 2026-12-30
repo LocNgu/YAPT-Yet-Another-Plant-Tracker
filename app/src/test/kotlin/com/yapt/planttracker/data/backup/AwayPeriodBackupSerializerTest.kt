@@ -77,6 +77,7 @@ class AwayPeriodBackupSerializerTest {
         """.trimIndent()
         val trip = backupJson.decodeFromString(BackupRoot.serializer(), json).awayPeriods[0]
         assertNull(trip.visitEveryDays)
+        assertEquals("SITTER", trip.wateredBy)
         assertEquals(emptyList<BackupSitterVisit>(), trip.visits)
     }
 }

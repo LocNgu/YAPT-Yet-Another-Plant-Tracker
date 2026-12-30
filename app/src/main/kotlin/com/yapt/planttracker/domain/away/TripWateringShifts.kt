@@ -45,6 +45,10 @@ internal object TripWateringShifts {
     fun lastsWholeTrip(intervalDays: Int, tripFirstDay: LocalDate, tripLastDay: LocalDate): Boolean =
         SitterRhythm.lastDayAtHome(tripFirstDay).plusDays(intervalDays.toLong()) >= tripLastDay
 
+    /** Whether a plant watered [elapsedDays] ago is about 70% through [intervalDays], so its soil is mostly dry. */
+    fun isMostlyDry(elapsedDays: Long, intervalDays: Int): Boolean =
+        ELAPSED_DENOMINATOR * elapsedDays >= ELAPSED_NUMERATOR * intervalDays
+
     /**
      * Plants to hold for the last day at home, shown only while [today] is before it: due before `L`, still
      * on schedule when watered on `L` (the same 15% gate every watering surface uses, so none opens "Why was
@@ -74,7 +78,7 @@ internal object TripWateringShifts {
             val elapsedDays = ChronoUnit.DAYS.between(candidate.lastWateredAt.toLocalDate(), asOf.lastDay)
             due.dueDate > firstVisit &&
                 due.dueDate < input.tripLastDay &&
-                ELAPSED_DENOMINATOR * elapsedDays >= ELAPSED_NUMERATOR * candidate.intervalDays
+                isMostlyDry(elapsedDays, candidate.intervalDays)
         }
     }
 

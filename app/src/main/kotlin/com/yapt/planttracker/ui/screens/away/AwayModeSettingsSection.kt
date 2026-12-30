@@ -46,7 +46,7 @@ import com.yapt.planttracker.domain.away.AwayTripStatus
 import com.yapt.planttracker.domain.away.canConfirmOn
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitState
-import kotlinx.coroutines.launch
+import com.yapt.planttracker.domain.model.WateredBy
 import java.time.LocalDate
 
 /** Settings' always-visible Away mode section (product ADR-0065); [onMessage] shows a snackbar on the host. */
@@ -64,21 +64,7 @@ fun AwayModeSettingsSection(
     state?.let { current ->
         AwayModeSettingsContent(
             state = current,
-            actions = AwayModeActions(
-                onSave = { first, last, editingId ->
-                    val saved = viewModel.saveTrip(first, last, editingId)
-                    // The rhythm step follows a new trip, once it is stored, so the screen never opens on "no trip".
-                    if (editingId == null) {
-                        scope.launch {
-                            saved.join()
-                            navigation.onSitterRhythm()
-                        }
-                    }
-                },
-                onCancelTrip = { viewModel.cancelTrip() },
-                onImBack = { viewModel.imBack() },
-                onDeleteVisit = { id -> viewModel.deleteVisit(id) }
-            ),
+            actions = awayModeActions(current, viewModel, scope, navigation.onSitterRhythm),
             navigation = navigation,
             onConfirmVisit = { id -> confirmVisitViewModel?.open(id) }
         )
@@ -93,11 +79,7 @@ internal fun AwayModeSettingsContent(
     onConfirmVisit: (visitId: Long) -> Unit = {}
 ) {
     var showSheet by rememberSaveable { mutableStateOf(false) }
-    val trip = when (val status = state.status) {
-        AwayTripStatus.None -> null
-        is AwayTripStatus.Upcoming -> status.trip
-        is AwayTripStatus.Away -> status.trip
-    }
+    val trip = state.trip
 
     Text(
         text = stringResource(R.string.away_section_title),
@@ -112,7 +94,13 @@ internal fun AwayModeSettingsContent(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
     )
     AwayModeStatusRow(state)
-    AwayModeTripButtons(state, actions, onEditDates = { showSheet = true }, onPlan = { showSheet = true })
+    AwayModeTripButtons(
+        state = state,
+        actions = actions,
+        onEditTrip = { showSheet = true },
+        onPlan = { showSheet = true },
+        onTripPlan = navigation.onTripPlan
+    )
     AwayModeSitterButtons(state, navigation)
     AwayModeVisitList(state, navigation, actions.onDeleteVisit, onConfirmVisit)
     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
@@ -123,7 +111,7 @@ internal fun AwayModeSettingsContent(
             editingId = trip?.id,
             initialRange = trip?.let { it.firstDay to it.lastDay },
             onDismiss = { showSheet = false },
-            onSave = { first, last -> actions.onSave(first, last, trip?.id) }
+            onSave = { first, last, wateredBy -> actions.onSave(first, last, trip?.id, wateredBy) }
         )
     }
 }
@@ -184,14 +172,10 @@ private fun awayStatusText(state: AwayModeUiState): String = when (val status = 
 
 @Composable
 private fun awayRhythmText(state: AwayModeUiState): String? {
-    val trip = when (val status = state.status) {
-        AwayTripStatus.None -> null
-        is AwayTripStatus.Upcoming -> status.trip
-        is AwayTripStatus.Away -> status.trip
-    }
-    val days = trip?.visitEveryDays
+    val trip = state.trip ?: return null
+    val days = trip.visitEveryDays
     return when {
-        trip == null -> null
+        trip.wateredBy == WateredBy.NOBODY -> stringResource(R.string.away_nobody_watering)
         days == null -> stringResource(R.string.away_rhythm_not_set)
         else -> pluralStringResource(R.plurals.away_rhythm_set, days, days)
     }
@@ -202,8 +186,9 @@ private fun awayRhythmText(state: AwayModeUiState): String? {
 private fun AwayModeTripButtons(
     state: AwayModeUiState,
     actions: AwayModeActions,
-    onEditDates: () -> Unit,
-    onPlan: () -> Unit
+    onEditTrip: () -> Unit,
+    onPlan: () -> Unit,
+    onTripPlan: () -> Unit
 ) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -213,13 +198,16 @@ private fun AwayModeTripButtons(
             AwayTripStatus.None ->
                 Button(onClick = onPlan) { Text(stringResource(R.string.away_action_plan)) }
             is AwayTripStatus.Upcoming -> {
-                OutlinedButton(onClick = onEditDates) { Text(stringResource(R.string.away_action_edit)) }
+                OutlinedButton(onClick = onEditTrip) { Text(stringResource(R.string.away_action_edit)) }
                 TextButton(onClick = actions.onCancelTrip) { Text(stringResource(R.string.away_action_cancel)) }
             }
             is AwayTripStatus.Away -> {
-                OutlinedButton(onClick = onEditDates) { Text(stringResource(R.string.away_action_edit)) }
+                OutlinedButton(onClick = onEditTrip) { Text(stringResource(R.string.away_action_edit)) }
                 Button(onClick = actions.onImBack) { Text(stringResource(R.string.away_action_back)) }
             }
+        }
+        if (state.isNobodyTrip) {
+            OutlinedButton(onClick = onTripPlan) { Text(stringResource(R.string.away_action_trip_plan)) }
         }
     }
 }
@@ -228,7 +216,7 @@ private fun AwayModeTripButtons(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AwayModeSitterButtons(state: AwayModeUiState, navigation: AwayModeNavigation) {
-    if (state.status == AwayTripStatus.None) return
+    if (state.status == AwayTripStatus.None || state.isNobodyTrip) return
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)

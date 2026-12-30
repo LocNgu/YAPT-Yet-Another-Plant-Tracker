@@ -14,7 +14,11 @@ object WhatsNewContent {
     val unreleased: ReleaseNotes = ReleaseNotes(
         versionCode = 0,
         versionName = "Unreleased",
-        added = listOf("YAPT now speaks German: set your phone to German to use it")
+        added = listOf(
+            "A trip can now have nobody watering, with a plan for before you leave and when you're back",
+            "YAPT now speaks German: set your phone to German to use it"
+        ),
+        fixed = listOf("A plant that dries out early around a trip can now shorten its watering interval.")
     )
 
     // Released entries only, newest first — promoted from `unreleased` at release-cut. 0.20.0 and older

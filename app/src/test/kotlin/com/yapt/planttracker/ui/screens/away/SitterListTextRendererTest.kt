@@ -17,7 +17,7 @@ import java.util.Locale
 
 /** The text fallback of the sitter list (#899, product ADR-0065): format and plurals. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "en-rUS")
+@Config(qualifiers = "en-rUS")
 class SitterListTextRendererTest {
 
     private val context = ApplicationProvider.getApplicationContext<Application>()

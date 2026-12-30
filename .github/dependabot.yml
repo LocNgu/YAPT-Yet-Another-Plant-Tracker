@@ -57,6 +57,11 @@ updates:
       # then drop this entry.
       - dependency-name: "com.android.application"
         versions: [">= 9.5.0, < 9.6.0"]
+      # The Robolectric suite runs on targetSdk API 35 (technical ADR-0048). API 36+ jars need
+      # JDK 21 while CI runs JDK 17, and the API 37 bump (#1066) failed 517 tests. Move this
+      # jar by hand together with targetSdk and robolectric.properties.
+      - dependency-name: "org.robolectric:android-all-instrumented"
+        versions: [">= 16"]
 
   # Keep the GitHub Actions used by the CI workflow current (low-risk, and the
   # pull_request CI validates any bump before it can merge).
