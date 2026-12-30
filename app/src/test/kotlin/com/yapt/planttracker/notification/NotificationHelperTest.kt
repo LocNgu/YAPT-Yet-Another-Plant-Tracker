@@ -3,11 +3,13 @@ package com.yapt.planttracker.notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.yapt.planttracker.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class NotificationHelperTest {
@@ -22,9 +24,19 @@ class NotificationHelperTest {
 
         val channel = notificationManager.getNotificationChannel(NotificationHelper.CHANNEL_ID)
         assertNotNull("Expected the plant care channel to be registered", channel)
-        assertEquals(NotificationHelper.CHANNEL_NAME, channel.name.toString())
-        assertEquals(NotificationHelper.CHANNEL_DESCRIPTION, channel.description)
+        assertEquals(context.getString(R.string.channel_name), channel.name.toString())
+        assertEquals(context.getString(R.string.channel_description), channel.description)
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `createChannel uses the German name and description on a German device`() {
+        NotificationHelper.createChannel(context)
+
+        val channel = notificationManager.getNotificationChannel(NotificationHelper.CHANNEL_ID)
+        assertEquals("Pflegeerinnerungen", channel.name.toString())
+        assertEquals("Erinnerungen zum Gießen und Pflegen deiner Pflanzen", channel.description)
     }
 
     @Test

@@ -25,7 +25,7 @@
     <string name="ok">OK</string>
     <string name="no_plants_yet">Noch keine Pflanzen!\nTippe auf +, um deine erste Pflanze hinzuzufügen.</string>
     <string name="no_plants_all_hidden">Alle deine Pflanzen sind ausgeblendet.\nDu findest sie unter Einstellungen → Ausgeblendete Pflanzen.</string>
-    <string name="no_care_logs">Noch keine Pflege eingetragen.\nTippe unten auf die Schaltfläche, um deinen ersten Pflegeeintrag zu erfassen.</string>
+    <string name="no_care_logs">Noch keine Pflege eingetragen.\nTippe unten auf den Button und leg los.</string>
     <string name="channel_name">Pflegeerinnerungen</string>
     <string name="channel_description">Erinnerungen zum Gießen und Pflegen deiner Pflanzen</string>
     <string name="keep_screen_on">Bildschirm anlassen</string>
@@ -35,7 +35,7 @@
     <string name="theme_mode_light">Hell</string>
     <string name="theme_mode_dark">Dunkel</string>
     <string name="watering_history">Gießverlauf</string>
-    <string name="insufficient_watering_logs">Für den Gießverlauf sind mindestens 2 Gießeinträge nötig.</string>
+    <string name="insufficient_watering_logs">Trag mindestens 2-mal Gießen ein, dann siehst du hier den Verlauf.</string>
     <string name="days_between_waterings">Tage zwischen dem Gießen</string>
     <string name="last_watering">Zuletzt gegossen: %s</string>
     <string name="average_interval">Durchschnittliches Intervall: %.1f Tage</string>
@@ -51,11 +51,11 @@
     <string name="backup_optimize_photos">Fotos für ein kleineres Backup optimieren</string>
     <string name="backup_export_confirm_button">Exportieren</string>
     <string name="backup_restore_dialog_title">Backup wiederherstellen</string>
-    <string name="backup_restore_dialog_text">Dadurch werden alle aktuellen Daten ersetzt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="backup_restore_dialog_text">Damit ersetzt du alle aktuellen Daten. Das lässt sich nicht rückgängig machen.</string>
     <string name="backup_restore_confirm_button">Wiederherstellen</string>
     <string name="backup_future_schema_title">Neuere Backup-Version</string>
-    <string name="backup_future_schema_text">Dieses Backup wurde mit einer neueren Version von YAPT erstellt (Schema v%d). Einige Daten werden möglicherweise nicht wiederhergestellt.</string>
-    <string name="backup_proceed_button">Fortfahren</string>
+    <string name="backup_future_schema_text">Dieses Backup stammt aus einer neueren Version von YAPT (Schema v%d). Vielleicht lassen sich nicht alle Daten wiederherstellen.</string>
+    <string name="backup_proceed_button">Weiter</string>
     <string name="backup_export_item_title">Backup exportieren</string>
     <string name="backup_export_item_subtitle">Eine .yapt-Datei auf dem Gerät speichern</string>
     <string name="backup_restore_item_title">Aus Backup wiederherstellen</string>
@@ -111,17 +111,17 @@
     <string name="seasonal_curve_today">Heute: %1$.2f×</string>
     <string name="seasonal_curve_range_days">Spanne im Jahresverlauf: %1$d T – %2$d T</string>
     <string name="seasonal_curve_today_days">Heute: %1$d T</string>
-    <string name="seasonal_curve_hemisphere_caption">Basierend auf der Zeitzone deines Geräts — %1$s, Höhepunkt im %2$s</string>
+    <string name="seasonal_curve_hemisphere_caption">Nach der Zeitzone deines Geräts: %1$s, Höhepunkt im %2$s</string>
     <string name="seasonal_curve_hemisphere_northern">Nordhalbkugel</string>
     <string name="seasonal_curve_hemisphere_southern">Südhalbkugel</string>
     <string name="seasonal_curve_pinned_note">Fixiert — das Intervall dieser Pflanze folgt nicht der saisonalen Kurve</string>
     <string name="settings_section_display">Anzeige</string>
     <string name="settings_section_overviews">Übersichten</string>
     <string name="graveyard_settings_title">Pflanzenfriedhof</string>
-    <string name="settings_section_about">Über</string>
+    <string name="settings_section_about">Über YAPT</string>
     <string name="settings_about_app_name">YAPT – Yet Another Plant Tracker</string>
-    <string name="settings_about_version">Version %s · Offline-first · Keine Datenerfassung</string>
-    <string name="whats_new_got_it">Verstanden</string>
+    <string name="settings_about_version">Version %s · Offline-first · Sammelt keine Daten</string>
+    <string name="whats_new_got_it">Alles klar</string>
     <string name="whats_new_section_added">Neu</string>
     <string name="whats_new_section_fixed">Behoben</string>
     <string name="whats_new_section_changed">Geändert</string>
@@ -147,9 +147,9 @@
     <string name="watering_due_action_water">Gießen</string>
     <string name="water_fertilize_combined_button">Gießen + Düngen</string>
     <string name="water_reason_question">Warum jetzt?</string>
-    <string name="water_reason_plant_needed_it">Die Pflanze brauchte es</string>
-    <string name="water_reason_just_my_timing">Nur mein Zeitplan</string>
-    <string name="water_reason_question_late">Warum so spät?</string>
+    <string name="water_reason_plant_needed_it">Die Pflanze hat es gebraucht</string>
+    <string name="water_reason_just_my_timing">Hat mir gerade gepasst</string>
+    <string name="water_reason_question_late">Warum später als geplant?</string>
     <string name="water_reason_soil_still_moist_late">Die Erde war noch feucht</string>
     <string name="water_reason_just_my_timing_late">Vergessen oder keine Zeit</string>
     <string name="soil_too_dry_option">Die Erde war schon zu trocken</string>
@@ -157,7 +157,7 @@
     <string name="notification_action_watered">Gegossen</string>
     <string name="notification_action_not_now">Nicht jetzt</string>
     <string name="post_watering_notification_title">Auf Staunässe prüfen</string>
-    <string name="post_watering_notification_body">Gieße überschüssiges Wasser aus den Untersetzern deiner Pflanzen ab.</string>
+    <string name="post_watering_notification_body">Kipp das überschüssige Wasser aus den Untersetzern.</string>
     <string name="water_feedback_sheet_title">%s gießen?</string>
     <string name="water_fertilize_feedback_sheet_title">%s gießen &amp; düngen?</string>
     <string name="quick_water_log">Eintragen</string>
@@ -169,8 +169,8 @@
     <string name="quick_log_pruned">%s geschnitten</string>
     <string name="quick_log_watered_and_fertilized">%s gegossen und gedüngt</string>
     <string name="quick_log_other">%1$s %2$s</string>
-    <string name="quick_log_already_watered">%s an diesem Tag bereits gegossen</string>
-    <string name="quick_log_already_fertilized">%s an diesem Tag bereits gedüngt</string>
+    <string name="quick_log_already_watered">%s hast du an dem Tag schon gegossen</string>
+    <string name="quick_log_already_fertilized">%s hast du an dem Tag schon gedüngt</string>
     <string name="care_history_show_less">Weniger anzeigen</string>
     <plurals name="care_history_show_more">
         <item quantity="one">1 weiteren anzeigen</item>
@@ -250,8 +250,8 @@
     <string name="cd_cover_photo">Titelfoto</string>
     <string name="cover_photo_updated">Titelfoto aktualisiert</string>
     <string name="fert_label_never_fertilized">Nie gedüngt</string>
-    <string name="fert_label_fertilizing">Düngen %1$s</string>
-    <string name="no_care_logs_detail">Noch keine Pflege eingetragen.\nTippe auf +, um deinen ersten Pflegeeintrag zu erfassen.</string>
+    <string name="fert_label_fertilizing">Zuletzt gedüngt: %1$s</string>
+    <string name="no_care_logs_detail">Noch keine Pflege eingetragen.\nTippe auf + und leg los.</string>
     <string name="watering_interval_label">Alle %1$d Tage gießen</string>
     <string name="watering_reminder_label">Gießerinnerung</string>
     <string name="watering_interval_decrease_cd">Gießintervall verringern</string>
@@ -269,13 +269,13 @@
     <string name="season_name_autumn">Herbst</string>
     <string name="season_name_winter">Winter</string>
     <plurals name="watering_seasonal_adjustment">
-        <item quantity="one">Angepasst für %1$s · Basis %2$d Tag</item>
-        <item quantity="other">Angepasst für %1$s · Basis %2$d Tage</item>
+        <item quantity="one">An den %1$s angepasst · Basis %2$d Tag</item>
+        <item quantity="other">An den %1$s angepasst · Basis %2$d Tage</item>
     </plurals>
     <string name="fertilizing_current_season">Aktuelle Jahreszeit</string>
     <string name="fertilizing_active_seasons_label">Aktiv im</string>
     <string name="fertilizing_last_season_locked_snackbar">Mindestens eine Jahreszeit muss aktiv bleiben. Um das Düngen zu beenden, schalte die Düngeerinnerung aus.</string>
-    <string name="fertilizing_out_of_season">Außerhalb der Saison — nächstes Düngen %1$s</string>
+    <string name="fertilizing_out_of_season">Außerhalb der Saison – nächstes Düngen am %1$s</string>
     <string name="fertilizing_post_repot_pause_note">Nach dem Umtopfen pausiert bis %1$s</string>
     <string name="fertilizing_dormancy_pause_note">Düngeerinnerungen pausieren während der Ruhephase dieser Pflanze.</string>
     <plurals name="repotting_interval_label">
@@ -296,8 +296,8 @@
     <string name="fertilizer_type_liquid">Flüssig</string>
     <string name="fertilizer_type_solid">Fest</string>
     <string name="care_log_photo_label_required">Foto</string>
-    <string name="care_log_error_already_watered">Für diese Pflanze ist an diesem Tag bereits Gießen eingetragen.</string>
-    <string name="care_log_error_already_fertilized">Für diese Pflanze ist an diesem Tag bereits Düngen eingetragen.</string>
+    <string name="care_log_error_already_watered">An dem Tag hast du diese Pflanze schon gegossen.</string>
+    <string name="care_log_error_already_fertilized">An dem Tag hast du diese Pflanze schon gedüngt.</string>
     <string name="plant_detail_photos_section">Fotos</string>
     <string name="plant_detail_care_logs_count">%d Einträge</string>
     <!-- Custom reminders card (#232) -->
@@ -317,13 +317,13 @@
         <item quantity="other">Alle %d Tage</item>
     </plurals>
     <string name="custom_reminder_delete_title">Eigene Erinnerung löschen?</string>
-    <string name="custom_reminder_delete_confirm">„%1$s“ und die zugehörigen Verlaufseinträge bleiben im Journal erhalten, aber künftige Erinnerungen entfallen. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="custom_reminder_delete_confirm">„%1$s“ bleibt mit allen bisherigen Einträgen im Verlauf, erinnert dich aber nicht mehr. Das lässt sich nicht rückgängig machen.</string>
     <!-- Plant issues card (#564) -->
     <string name="plant_issues_section">Aktive Probleme</string>
-    <string name="plant_issues_empty">Keine aktiven Probleme. Melde eines, wenn dir Schädlinge, Krankheiten oder Stress auffallen.</string>
-    <string name="cd_report_plant_issue">Problem melden</string>
+    <string name="plant_issues_empty">Keine aktiven Probleme. Trag eins ein, wenn dir Schädlinge, Krankheiten oder Stress auffallen.</string>
+    <string name="cd_report_plant_issue">Problem eintragen</string>
     <string name="cd_resolve_plant_issue">%1$s als gelöst markieren</string>
-    <string name="plant_issue_report_title">Problem melden</string>
+    <string name="plant_issue_report_title">Problem eintragen</string>
     <string name="plant_issue_name_label">Was ist los?</string>
     <string name="plant_issue_name_placeholder">z. B. Spinnmilben</string>
     <plurals name="plant_issue_ongoing_days">
@@ -344,13 +344,13 @@
     </plurals>
     <!-- Pin interval (#569): per-plant opt-out from the seasonal curve -->
     <!-- Per-plant seasonal strength (#700): App default / Custom / Pin -->
-    <string name="watering_strength_label">Saisonale Menge</string>
+    <string name="watering_strength_label">Saisonale Stärke</string>
     <string name="watering_strength_mode_default">App-Standard</string>
     <string name="watering_strength_mode_custom">Eigene</string>
     <string name="watering_strength_mode_pin">Fixiert</string>
-    <string name="watering_strength_subtitle_default">Folgt der saisonalen Menge aus den Einstellungen</string>
-    <string name="watering_strength_subtitle_custom">Diese Pflanze wird mit ihrer eigenen Menge gestreckt und gestaucht</string>
-    <string name="watering_strength_custom_options_label">Eigene Menge</string>
+    <string name="watering_strength_subtitle_default">Folgt der saisonalen Stärke aus den Einstellungen</string>
+    <string name="watering_strength_subtitle_custom">Das Gießintervall dieser Pflanze schwankt mit einer eigenen Stärke</string>
+    <string name="watering_strength_custom_options_label">Eigene Stärke</string>
     <string name="pin_interval_subtitle">Gießintervall dieser Pflanze fest halten und die saisonale Kurve ignorieren</string>
     <string name="dormancy_window_label">Ruhephase</string>
     <string name="dormancy_window_subtitle">In diesen Monaten einen Gießplan für die Ruhephase verwenden</string>
@@ -387,10 +387,10 @@
     <string name="plant_detail_tab_prune">Schneiden</string>
     <string name="plant_detail_tab_photo">Foto</string>
     <string name="plant_detail_action_add_photo">Foto hinzufügen</string>
-    <string name="plant_detail_watering_section">Letztes Gießen</string>
-    <string name="plant_detail_tab_fertilize_empty">Noch kein Düngen eingetragen.</string>
-    <string name="plant_detail_tab_repot_empty">Noch kein Umtopfen eingetragen.</string>
-    <string name="plant_detail_tab_prune_empty">Noch kein Rückschnitt eingetragen.</string>
+    <string name="plant_detail_watering_section">Zuletzt gegossen</string>
+    <string name="plant_detail_tab_fertilize_empty">Noch nicht gedüngt.</string>
+    <string name="plant_detail_tab_repot_empty">Noch nicht umgetopft.</string>
+    <string name="plant_detail_tab_prune_empty">Noch nicht geschnitten.</string>
     <string name="repot_plan_action">Umtopfen planen</string>
     <string name="repot_plan_dialog_title">Umtopfen planen für</string>
     <string name="repot_plan_season_option">%1$s %2$d</string>
@@ -402,15 +402,15 @@
     <string name="repot_plan_edit_cd">Umtopfplan bearbeiten</string>
     <string name="repot_plan_clear">Entfernen</string>
     <string name="repot_plan_clear_cd">Umtopfplan entfernen</string>
-    <string name="repot_plan_next_due">Nächstes Umtopfen fällig %1$s</string>
+    <string name="repot_plan_next_due">Nächstes Umtopfen am %1$s</string>
     <string name="repot_plan_preferred_seasons">Umtopfen: %1$s</string>
     <string name="plant_detail_tab_photo_empty">Noch keine Fotos.</string>
     <!-- Propagate tab and plant families (#960, product ADR-0073) -->
     <string name="plant_detail_tab_propagate">Vermehren</string>
-    <string name="plant_detail_tab_propagate_empty">Noch keine Vermehrung eingetragen.</string>
+    <string name="plant_detail_tab_propagate_empty">Noch nicht vermehrt.</string>
     <string name="propagate_action">Vermehren</string>
     <string name="quick_log_propagated">%s vermehrt</string>
-    <string name="insight_propagations">Vermehrungen</string>
+    <string name="insight_propagations">Vermehrt</string>
     <string name="insight_last_propagated">Zuletzt vermehrt</string>
     <string name="propagate_offer_title">Neue Pflanze hinzufügen?</string>
     <string name="propagate_offer_message">Verknüpfe eine Pflanze als Ableger mit %s, damit die Familie zusammenbleibt.</string>
@@ -418,10 +418,10 @@
     <string name="propagate_offer_existing">Vorhandene Pflanze</string>
     <string name="propagate_offer_not_now">Nicht jetzt</string>
     <string name="propagate_child_name">%s (Ableger)</string>
-    <string name="add_plant_propagated_from">Vermehrt von %s</string>
+    <string name="add_plant_propagated_from">Ableger von %s</string>
     <string name="add_plant_care_settings_copied">Pflegeeinstellungen von %s übernommen; ändere sie unten</string>
     <string name="family_title">Familie</string>
-    <string name="family_propagated_from">Vermehrt von</string>
+    <string name="family_propagated_from">Ableger von</string>
     <string name="family_link_parent">Mutterpflanze verknüpfen…</string>
     <string name="family_children">Ableger</string>
     <string name="family_no_children">Noch keine Ableger</string>
@@ -435,20 +435,20 @@
     <string name="family_picker_title_child">Vorhandene Pflanze verknüpfen</string>
     <string name="family_picker_search">Pflanzen suchen</string>
     <string name="family_picker_empty">Keine Pflanzen zum Verknüpfen</string>
-    <string name="family_picker_no_match">Keine Pflanzen passen zu deiner Suche</string>
-    <string name="family_picker_currently_from">Aktuell von %s</string>
+    <string name="family_picker_no_match">Keine Treffer für deine Suche</string>
+    <string name="family_picker_currently_from">Aktuell Ableger von %s</string>
     <string name="family_link_refused">Diese Verknüpfung ist nicht möglich: Eine Pflanze kann nicht von sich selbst abstammen.</string>
     <!-- Custom Reminders / Active Issues tabs + tab-row collapse/expand toggle (#590) -->
     <string name="plant_detail_tab_custom_reminders">Erinnerungen</string>
     <string name="plant_detail_tab_issues">Probleme</string>
     <string name="plant_detail_tabs_expand_cd">Alle Tabs anzeigen</string>
-    <string name="plant_detail_tabs_expand_attention_cd">Alle Tabs anzeigen. Aufmerksamkeit erforderlich.</string>
+    <string name="plant_detail_tabs_expand_attention_cd">Alle Tabs anzeigen. Hier gibt es was zu tun.</string>
     <string name="plant_detail_tabs_collapse_cd">Weniger Tabs anzeigen</string>
     <!-- Plant Detail per-tab insights (#436, sub-task 3) -->
-    <string name="insight_waterings">Gießen</string>
-    <string name="insight_fertilizings">Düngen</string>
-    <string name="insight_repottings">Umtopfen</string>
-    <string name="insight_prunings">Rückschnitte</string>
+    <string name="insight_waterings">Gegossen</string>
+    <string name="insight_fertilizings">Gedüngt</string>
+    <string name="insight_repottings">Umgetopft</string>
+    <string name="insight_prunings">Geschnitten</string>
     <string name="insight_photos">Fotos</string>
     <string name="insight_avg_interval">Ø Intervall</string>
     <!-- #603: last watered/fertilized restored to the tabs layout after StatsRow was removed there -->
@@ -475,11 +475,11 @@
         <item quantity="other">💧 Alle %1$d Wochen · Ruhephase</item>
     </plurals>
     <string name="plant_detail_location">📍 %1$s</string>
-    <string name="empty_state_both_due">Aktuell brauchen keine Pflanzen\ngleichzeitig Wasser und Dünger.</string>
+    <string name="empty_state_both_due">Gerade braucht keine Pflanze\nWasser und Dünger zugleich.</string>
     <string name="empty_state_all_assigned">Alle Pflanzen sind einem Raum zugeordnet.</string>
     <string name="empty_state_cared_today">Heute noch keine Pflanze gepflegt</string>
     <string name="empty_state_active_issues">Keine Pflanzen mit aktiven Problemen</string>
-    <string name="empty_state_no_search_matches">Keine Pflanzen passen zu „%1$s“</string>
+    <string name="empty_state_no_search_matches">Keine Treffer für „%1$s“</string>
     <string name="sort_alphabetical">Alphabetisch</string>
     <string name="sort_alphabetical_asc">Alphabetisch (A→Z)</string>
     <string name="sort_alphabetical_desc">Alphabetisch (Z→A)</string>
@@ -527,18 +527,18 @@
     <string name="feedback_emoji_just_right">✅</string>
     <string name="feedback_emoji_too_dry">🏜️</string>
     <string name="feedback_label_format">%1$s %2$s</string>
-    <string name="photo_source_take_photo">Foto aufnehmen</string>
+    <string name="photo_source_take_photo">Foto machen</string>
     <string name="photo_source_choose_gallery">Aus Galerie wählen</string>
-    <string name="camera_permission_rationale_title">Kameraberechtigung erforderlich</string>
-    <string name="camera_permission_rationale_text">Für Fotos deiner Pflanzen wird der Kamerazugriff benötigt.</string>
-    <string name="camera_permission_denied_title">Kamerazugriff verweigert</string>
-    <string name="camera_permission_denied_text">Die Kameraberechtigung wurde dauerhaft verweigert. Bitte aktiviere sie in den Einstellungen.</string>
+    <string name="camera_permission_rationale_title">YAPT braucht deine Kamera</string>
+    <string name="camera_permission_rationale_text">Erlaube den Zugriff, um Fotos von deinen Pflanzen zu machen.</string>
+    <string name="camera_permission_denied_title">Kein Kamerazugriff</string>
+    <string name="camera_permission_denied_text">Du hast den Kamerazugriff abgelehnt. In den Einstellungen kannst du ihn wieder erlauben.</string>
     <string name="camera_permission_open_settings">Einstellungen öffnen</string>
-    <string name="camera_not_available">Auf diesem Gerät ist keine Kamera verfügbar</string>
+    <string name="camera_not_available">Dieses Gerät hat keine Kamera</string>
     <string name="photo_viewer_page_indicator">%1$d / %2$d</string>
     <string name="delete_photo">Foto löschen</string>
-    <string name="delete_photo_confirm">Dieses Foto entfernen? Das kann nicht rückgängig gemacht werden.</string>
-    <string name="snackbar_moved_to_graveyard">In den Pflanzenfriedhof verschoben</string>
+    <string name="delete_photo_confirm">Dieses Foto löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="snackbar_moved_to_graveyard">Auf den Pflanzenfriedhof verschoben</string>
     <string name="snackbar_undo">RÜCKGÄNGIG</string>
     <string name="snackbar_plant_hidden">Pflanze ausgeblendet</string>
     <string name="snackbar_plant_unhidden">Pflanze eingeblendet</string>
@@ -548,10 +548,10 @@
     <string name="cd_graveyard_delete_forever">Endgültig löschen</string>
     <string name="graveyard_overflow_empty">Friedhof leeren</string>
     <string name="graveyard_delete_permanent_title">Endgültig löschen?</string>
-    <string name="graveyard_delete_permanent_confirm">Diese Pflanze und ihr gesamter Pflegeverlauf werden für immer gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="graveyard_delete_permanent_confirm">Diese Pflanze und ihr ganzer Pflegeverlauf sind dann für immer weg. Das lässt sich nicht rückgängig machen.</string>
     <string name="graveyard_delete_button">Endgültig löschen</string>
     <string name="graveyard_empty_title">Friedhof leeren?</string>
-    <string name="graveyard_empty_confirm">Alle archivierten Pflanzen und ihr Pflegeverlauf werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="graveyard_empty_confirm">Alle Pflanzen auf dem Friedhof und ihr Pflegeverlauf sind dann für immer weg. Das lässt sich nicht rückgängig machen.</string>
     <string name="graveyard_restored_snackbar">Pflanze wiederhergestellt</string>
     <string name="graveyard_deleted_snackbar">Pflanze endgültig gelöscht</string>
     <string name="graveyard_emptied_snackbar">Friedhof geleert</string>
@@ -563,8 +563,8 @@
     <!-- Hidden plants (#915, product ADR-0066) -->
     <string name="hide_plant">Pflanze ausblenden</string>
     <string name="unhide_plant">Pflanze einblenden</string>
-    <string name="hide_plant_hint">Behalte sie, aber lass sie in Start, Erinnerungen, Kalender und Pflanzenliste weg. In den Einstellungen findest du sie wieder.</string>
-    <string name="unhide_plant_hint">Diese Pflanze ist ausgeblendet. Blende sie ein, um sie wieder in Start, Erinnerungen und Pflanzenliste zu sehen.</string>
+    <string name="hide_plant_hint">Du behältst die Pflanze, sie taucht aber nicht mehr auf der Startseite, in Erinnerungen, im Kalender und in der Pflanzenliste auf. In den Einstellungen findest du sie wieder.</string>
+    <string name="unhide_plant_hint">Diese Pflanze ist ausgeblendet. Blende sie ein, damit sie wieder auf der Startseite, in Erinnerungen und in der Pflanzenliste auftaucht.</string>
     <string name="hidden_plants_settings_title">Ausgeblendete Pflanzen</string>
     <plurals name="hidden_plants_settings_subtitle">
         <item quantity="one">1 Pflanze ausgeblendet</item>
@@ -586,10 +586,10 @@
     <string name="repotting_overview_header_three_years">Seit 3+ Jahren nicht umgetopft</string>
     <string name="repotting_overview_planned_header">Geplant</string>
     <string name="repotting_overview_last_repotted">Zuletzt umgetopft: %1$s</string>
-    <string name="repotting_overview_never_repotted">Nie umgetopft · hinzugefügt %1$s</string>
+    <string name="repotting_overview_never_repotted">Nie umgetopft · dabei seit %1$s</string>
     <string name="repotting_overview_plan_overdue">%1$s · Überfällig</string>
     <string name="repotting_overview_no_plants">Noch keine Pflanzen. Füge eine Pflanze hinzu, um das Umtopfen zu verfolgen.</string>
-    <string name="repotting_overview_nothing_here">Hier ist nichts umzutopfen – gut gemacht</string>
+    <string name="repotting_overview_nothing_here">Hier gibt es nichts umzutopfen – super!</string>
     <string name="repotting_overview_no_other_matches">Keine weiteren Pflanzen passen.</string>
     <string name="repotting_overview_row_actions_label">Aktionen anzeigen</string>
     <string name="repotting_overview_action_repot">Umtopfen…</string>
@@ -598,7 +598,7 @@
     <string name="repotting_overview_action_clear_plan">Plan löschen</string>
     <string name="repotting_overview_plan_saved">Umtopfen geplant für %1$s</string>
     <string name="repotting_overview_plan_cleared">Umtopfplan für %1$s gelöscht</string>
-    <string name="repotting_overview_action_failed">Es wurde nichts geändert. Bitte versuche es erneut.</string>
+    <string name="repotting_overview_action_failed">Es wurde nichts geändert. Versuch es noch mal.</string>
     <string name="repotting_overview_settings_subtitle_none">Keine Pflanzen zu prüfen</string>
     <plurals name="repotting_overview_settings_subtitle_never">
         <item quantity="one">%d Pflanze nie umgetopft</item>
@@ -619,7 +619,7 @@
 
     <!-- Watering overview (#901, product ADR-0064) -->
     <string name="watering_overview_title">Gieß-Übersicht</string>
-    <string name="watering_overview_settings_subtitle">Sieh, wie oft jede Pflanze Wasser braucht</string>
+    <string name="watering_overview_settings_subtitle">Schau, wie oft jede Pflanze Wasser braucht</string>
     <string name="watering_overview_no_plants">Noch keine Pflanzen. Füge eine Pflanze hinzu, um zu sehen, wie oft sie Wasser braucht.</string>
     <string name="watering_overview_group_1_3">Alle 1–3 Tage</string>
     <string name="watering_overview_group_4_7">Alle 4–7 Tage</string>
@@ -649,7 +649,7 @@
     <string name="watering_overview_show_all">Alle %d anzeigen</string>
 
     <string name="photo_reminder_setting_title">Foto-Erinnerung</string>
-    <string name="photo_reminder_setting_subtitle">Erinnere mich alle 30 Tage ans Fotografieren der Pflanzen</string>
+    <string name="photo_reminder_setting_subtitle">Erinnere mich alle 30 Tage daran, Pflanzenfotos zu machen</string>
     <string name="combine_notifications_title">Erinnerungen bündeln</string>
     <string name="combine_notifications_subtitle">Alle fälligen Pflanzen in einer Benachrichtigung zeigen</string>
     <string name="fertilizing_notifications_title">Benachrichtigung fürs Düngen</string>
@@ -662,7 +662,7 @@
     <string name="nav_tab_calendar">Kalender</string>
     <string name="nav_tab_settings">Einstellungen</string>
     <string name="today_first_use">Füge deine erste Pflanze hinzu, um hier ihren Pflegeplan zu sehen.</string>
-    <string name="today_caught_up">Du bist auf dem neuesten Stand. Heute ist nichts fällig und morgen muss nicht gegossen werden.</string>
+    <string name="today_caught_up">Alles erledigt! Heute steht nichts an, und morgen musst du auch nicht gießen.</string>
     <string name="today_error">Die Pflegeliste konnte nicht geladen werden.</string>
     <string name="retry">Erneut versuchen</string>
     <string name="today_task_treatment">%1$s behandeln</string>
@@ -712,8 +712,8 @@
     <string name="today_action_repot">Umtopfen…</string>
     <string name="today_action_reschedule">Verschieben</string>
     <string name="today_action_mark_done">Erledigt</string>
-    <string name="today_action_photo">Foto aufnehmen</string>
-    <string name="today_action_failed">Es wurde nichts geändert. Bitte versuche es erneut.</string>
+    <string name="today_action_photo">Foto machen</string>
+    <string name="today_action_failed">Es wurde nichts geändert. Versuch es noch mal.</string>
     <string name="today_custom_completed">%1$s erledigt</string>
     <string name="today_custom_already_completed">%1$s war bereits erledigt</string>
     <string name="today_photo_saved">Foto für %1$s gespeichert</string>
@@ -747,13 +747,13 @@
     <string name="bulk_action_fertilize">Düngen</string>
     <string name="bulk_action_prune">Schneiden</string>
     <string name="bulk_action_repot">Umtopfen</string>
-    <string name="bulk_action_move_to_graveyard">Zum Friedhof</string>
+    <string name="bulk_action_move_to_graveyard">Auf den Friedhof</string>
     <plurals name="bulk_snackbar_logged">
         <item quantity="one">%1$s · 1 Pflanze</item>
         <item quantity="other">%1$s · %2$d Pflanzen</item>
     </plurals>
     <plurals name="bulk_snackbar_logged_with_skipped">
-        <item quantity="one">%1$s · %2$d von %3$d Pflanze (%4$d heute schon eingetragen)</item>
+        <item quantity="one">%1$s · %2$d von %3$d Pflanzen (%4$d heute schon eingetragen)</item>
         <item quantity="other">%1$s · %2$d von %3$d Pflanzen (%4$d heute schon eingetragen)</item>
     </plurals>
     <plurals name="bulk_moved_to_graveyard">
@@ -769,8 +769,8 @@
     <string name="bulk_delete_cancel_button">Abbrechen</string>
     <string name="cd_version_row_show_version">App-Version anzeigen</string>
     <plurals name="dev_mode_countdown_taps_away">
-        <item quantity="one">Noch 1 Tippen bis zum Entwicklermodus</item>
-        <item quantity="other">Noch %d Tippen bis zum Entwicklermodus</item>
+        <item quantity="one">Noch 1-mal tippen bis zum Entwicklermodus</item>
+        <item quantity="other">Noch %d-mal tippen bis zum Entwicklermodus</item>
     </plurals>
     <string name="dev_mode_enabled_snackbar">Entwicklermodus aktiviert</string>
     <string name="dev_mode_disabled_snackbar">Entwicklermodus deaktiviert</string>
@@ -835,20 +835,20 @@
         <item quantity="other">Gießen alle %1$d Tage</item>
     </plurals>
     <string name="watering_explanation_last_watered">Zuletzt gegossen</string>
-    <string name="watering_explanation_confidence">Sicherheit</string>
+    <string name="watering_explanation_confidence">Genauigkeit</string>
     <string name="confidence_still_learning">Lernt noch</string>
-    <string name="confidence_getting_there">Fast da</string>
-    <string name="confidence_dialed_in">Optimal eingestellt</string>
+    <string name="confidence_getting_there">Auf gutem Weg</string>
+    <string name="confidence_dialed_in">Passt genau</string>
     <!-- Water tab confidence row (#510): the level label reuses confidence_* above -->
-    <string name="watering_confidence_row_caption">Jedes eingetragene Gießen verfeinert dieses Datum</string>
+    <string name="watering_confidence_row_caption">Mit jedem Gießen, das du einträgst, wird dieses Datum genauer</string>
     <string name="watering_more_options_summary_dormant">Ruhephase %1$s–%2$s</string>
     <plurals name="watering_more_options_summary_dormant_cadence">
         <item quantity="one">Ruhephase %1$s–%2$s, jede Woche gegossen</item>
         <item quantity="other">Ruhephase %1$s–%2$s, alle %3$d Wochen gegossen</item>
     </plurals>
-    <string name="watering_more_options_summary_custom_strength">Benutzerdefinierte Stärke</string>
+    <string name="watering_more_options_summary_custom_strength">Eigene Stärke</string>
     <string name="watering_more_options_summary_pinned">Intervall fixiert</string>
-    <string name="cd_watering_confidence_level">Sicherheit: %1$s</string>
+    <string name="cd_watering_confidence_level">Genauigkeit: %1$s</string>
     <string name="watering_explanation_recent_adjustments">Letzte Anpassungen</string>
     <string name="watering_explanation_no_adjustments">Noch keine Anpassungen</string>
     <string name="watering_explanation_adjustment_unchanged">unverändert</string>
@@ -866,7 +866,7 @@
     <string name="adjustment_trigger_repot_reset">umgetopft — lernt neu</string>
     <string name="adjustment_trigger_room_change_reset">Raum gewechselt — lernt neu</string>
     <string name="adjustment_trigger_frozen_post_repot">gewöhnt sich nach dem Umtopfen noch ein</string>
-    <string name="adjustment_trigger_history_bootstrap">aus deinem Gieß-Verlauf geschätzt</string>
+    <string name="adjustment_trigger_history_bootstrap">aus deinem Gießverlauf geschätzt</string>
     <string name="adjustment_trigger_seasonal_graduation_fixup">nach einem App-Update neu abgeglichen</string>
     <string name="adjustment_trigger_dormancy_excluded">in Ruhephase — nicht gezählt</string>
     <string name="adjustment_trigger_dormancy_exit">Ruhephase beendet</string>
@@ -874,31 +874,41 @@
     <string name="adjustment_trigger_propagate_confidence_drop">vermehrt — lernt schneller neu</string>
     <!-- "Ask before changing intervals" toggle (#572) -->
     <string name="ask_before_changing_intervals_title">Vor Intervalländerungen fragen</string>
-    <string name="ask_before_changing_intervals_subtitle">Zeigt einen Bestätigungsdialog, bevor ein adaptiver Gießvorschlag übernommen wird. Aus: wird still übernommen, mit Rückgängig.</string>
+    <string name="ask_before_changing_intervals_subtitle">YAPT fragt nach, bevor es ein Gießintervall anpasst. Ist das aus, passt es das Intervall direkt an, und du kannst es rückgängig machen.</string>
     <string name="interval_auto_applied_snackbar">Gießintervall auf %1$d Tage aktualisiert</string>
     <!-- Away mode (#898, product ADR-0065) -->
     <string name="away_section_title">Abwesenheitsmodus</string>
-    <string name="away_section_intro">Pausiert Erinnerungen, solange du unterwegs bist. Tage deiner Abwesenheit fließen auch nicht in das Gießintervall ein, das YAPT für jede Pflanze lernt.</string>
+    <string name="away_section_intro">Keine Erinnerungen, solange du weg bist. Gießen rund um eine Reise ändert das Gießintervall einer Pflanze nicht, außer du sagst, dass sie früher Wasser gebraucht hat.</string>
     <string name="away_row_title">Reise</string>
     <string name="away_status_none">Keine Reise geplant</string>
     <string name="away_status_planned">%1$s – %2$s · Erinnerungen wieder ab %3$s</string>
-    <string name="away_status_away">Gerade abwesend · %1$s – %2$s · Erinnerungen wieder ab %3$s</string>
+    <string name="away_status_away">Gerade unterwegs · %1$s – %2$s · Erinnerungen wieder ab %3$s</string>
     <string name="away_state_none">Keine Reise</string>
     <string name="away_state_planned">Reise geplant</string>
-    <string name="away_state_away">Abwesend</string>
+    <string name="away_state_away">Unterwegs</string>
     <string name="away_action_plan">Reise planen</string>
-    <string name="away_action_edit">Daten ändern</string>
+    <string name="away_action_edit">Reise bearbeiten</string>
     <string name="away_action_cancel">Reise abbrechen</string>
     <string name="away_action_back">Ich bin zurück</string>
     <string name="away_sheet_save">Speichern</string>
+    <string name="away_watered_by_title">Wer gießt?</string>
+    <string name="away_watered_by_sitter">Ein Sitter</string>
+    <string name="away_watered_by_nobody">Niemand</string>
+    <string name="away_nobody_watering">Niemand gießt</string>
+    <string name="away_action_trip_plan">Reiseplan</string>
+    <string name="away_visits_removed_both">%1$s. %2$s</string>
+    <plurals name="away_planned_visits_removed">
+        <item quantity="one">%1$d geplanten Sitter-Besuch entfernt</item>
+        <item quantity="other">%1$d geplante Sitter-Besuche entfernt</item>
+    </plurals>
     <string name="away_error_first_after_last">Der erste Tag darf nicht nach dem letzten Tag liegen.</string>
     <string name="away_error_ends_in_past">Der letzte Tag darf nicht in der Vergangenheit liegen.</string>
     <string name="away_error_too_long">Eine Reise darf höchstens %1$d Tage dauern.</string>
-    <string name="away_error_overlaps">Diese Daten überschneiden sich mit deiner Reise vom %1$s – %2$s.</string>
-    <string name="away_error_another_trip">Du hast bereits eine Reise vom %1$s – %2$s. Brich sie ab oder tippe zuerst auf „Ich bin zurück“.</string>
-    <string name="away_banner_active">Abwesend bis %1$s · Erinnerungen pausiert</string>
-    <string name="away_banner_upcoming">Erinnerungen pausieren ab %1$s · abwesend bis %2$s</string>
-    <string name="away_banner_state_away">Abwesend</string>
+    <string name="away_error_overlaps">Da bist du schon unterwegs (%1$s – %2$s). Wähl andere Tage.</string>
+    <string name="away_error_another_trip">Du hast schon eine Reise geplant (%1$s – %2$s). Brich sie ab oder tippe zuerst auf „Ich bin zurück“.</string>
+    <string name="away_banner_active">Unterwegs bis %1$s · Erinnerungen pausiert</string>
+    <string name="away_banner_upcoming">Erinnerungen pausieren ab %1$s · unterwegs bis %2$s</string>
+    <string name="away_banner_state_away">Unterwegs</string>
     <string name="away_banner_state_upcoming">Reise steht bevor</string>
     <plurals name="away_visits_removed">
         <item quantity="one">%1$d Pflanzensitter-Besuch außerhalb deiner Reise entfernt</item>
@@ -916,7 +926,7 @@
 
     <string name="sitter_rhythm_title">Sitter-Besuche</string>
     <string name="sitter_rhythm_heading">Wie oft soll der Sitter kommen?</string>
-    <string name="sitter_rhythm_assumption">Dabei wird angenommen, dass an deinem letzten Tag zu Hause alles gegossen wird, was fällig ist: %1$s.</string>
+    <string name="sitter_rhythm_assumption">Das passt, wenn du an deinem letzten Tag zu Hause (%1$s) alles gießt, was fällig ist.</string>
     <plurals name="sitter_rhythm_option">
         <item quantity="one">Jeden Tag</item>
         <item quantity="other">Alle %d Tage</item>
@@ -935,11 +945,11 @@
     <string name="sitter_rhythm_save">Speichern</string>
     <string name="sitter_rhythm_no_trip">Plane zuerst eine Reise und wähle dann, wie oft ein Sitter kommen soll.</string>
     <string name="sitter_ask_title">Sitter fragen</string>
-    <string name="sitter_ask_weekly">Könntest du etwa einmal pro Woche vorbeikommen? Das erste Mal bis %1$s.</string>
-    <string name="sitter_ask_fortnightly">Könntest du etwa alle zwei Wochen vorbeikommen? Das erste Mal bis %1$s.</string>
+    <string name="sitter_ask_weekly">Könntest du etwa einmal pro Woche vorbeikommen? Bis %1$s wäre das erste Mal super!</string>
+    <string name="sitter_ask_fortnightly">Könntest du etwa alle zwei Wochen vorbeikommen? Bis %1$s wäre das erste Mal super!</string>
     <plurals name="sitter_ask_days">
-        <item quantity="one">Könntest du etwa jeden Tag vorbeikommen? Das erste Mal bis %2$s.</item>
-        <item quantity="other">Könntest du etwa alle %1$d Tage vorbeikommen? Das erste Mal bis %2$s.</item>
+        <item quantity="one">Könntest du etwa jeden Tag vorbeikommen? Bis %2$s wäre das erste Mal super!</item>
+        <item quantity="other">Könntest du etwa alle %1$d Tage vorbeikommen? Bis %2$s wäre das erste Mal super!</item>
     </plurals>
     <string name="sitter_ask_copy">Kopieren</string>
 
@@ -949,9 +959,9 @@
         <item quantity="other">„Vor der Abreise“ öffnet %d Tage vor Reisebeginn. Schau dann wieder vorbei, um deine Gießtermine zu planen.</item>
     </plurals>
     <string name="before_leave_hold_title">Für den letzten Tag aufheben</string>
-    <string name="before_leave_hold_hint">Sie werden vor deiner Abreise fällig, können aber bis %1$s warten. Dann gegossen, halten sie die ganze Reise durch; früher gegossen, brauchen sie während deiner Abwesenheit vielleicht erneut Wasser.</string>
-    <string name="before_leave_hold_empty">Nichts aufzuheben. Komm am %1$s für den Plan für deinen letzten Tag zurück.</string>
-    <string name="before_leave_intro">Der erste Besuch ist etwa am %1$s. Gieße, was bis dahin austrocknen würde, und prüfe die Erde bei dem, was später austrocknen könnte.</string>
+    <string name="before_leave_hold_hint">Sie sind vor deiner Abreise dran, können aber bis %1$s warten. Gießt du sie dann, reicht das für die ganze Reise. Gießt du früher, brauchen sie vielleicht Wasser, während du weg bist.</string>
+    <string name="before_leave_hold_empty">Hier muss nichts warten. Schau am %1$s wieder rein, dann steht der Plan für deinen letzten Tag.</string>
+    <string name="before_leave_intro">Um den %1$s kommt der erste Besuch. Gieß, was bis dahin austrocknen würde, und prüf die Erde bei allem, was später austrocknen könnte.</string>
     <string name="before_leave_water_today">Heute gießen</string>
     <string name="before_leave_check_soil">Erde prüfen</string>
     <string name="before_leave_check_soil_hint">Gieße nur, wenn die Erde trocken ist; sonst gießt sie der Sitter.</string>
@@ -976,6 +986,17 @@
         <item quantity="other">%d wurden heute schon gegossen</item>
     </plurals>
     <string name="before_leave_logged_with_skipped">%1$s · %2$s</string>
+    <string name="trip_plan_title">Reiseplan</string>
+    <string name="trip_plan_no_trip">Gerade gibt es keine Reise zu planen.</string>
+    <string name="trip_plan_before_heading">Vor der Abreise</string>
+    <string name="trip_plan_back_heading">Wenn du zurück bist</string>
+    <string name="trip_plan_preview">An deinem letzten Tag zu Hause (%1$s) kannst du sie abhaken und eintragen.</string>
+    <string name="trip_plan_water_by_last_day">Bis zu deinem letzten Tag gießen</string>
+    <string name="trip_plan_check_soil_hint">Gieß nur, wenn die Erde trocken ist.</string>
+    <string name="trip_plan_may_run_dry">Könnten austrocknen</string>
+    <string name="trip_plan_may_run_dry_hint">Sie warten mindestens anderthalbmal so lange wie sonst, auch wenn du sie an deinem letzten Tag gießt.</string>
+    <string name="trip_plan_nothing_before">Vor der Abreise musst du nichts gießen.</string>
+    <string name="trip_plan_nothing_back">Bis %1$s ist nichts fällig.</string>
 
     <string name="sitter_plan_title">Sitter-Besuch planen</string>
     <string name="sitter_plan_no_trip">Plane zuerst eine Reise, dann kannst du hier die Besuche des Sitters planen.</string>
@@ -1000,8 +1021,8 @@
     </plurals>
     <string name="sitter_plan_names_more">%1$s und %2$d weitere</string>
     <plurals name="sitter_plan_note_missed">
-        <item quantity="one">%1$d Pflanze wurde letztes Mal verpasst: %2$s</item>
-        <item quantity="other">%1$d Pflanzen wurden letztes Mal verpasst: %2$s</item>
+        <item quantity="one">%1$d Pflanze wurde letztes Mal nicht gegossen: %2$s</item>
+        <item quantity="other">%1$d Pflanzen wurden letztes Mal nicht gegossen: %2$s</item>
     </plurals>
     <plurals name="sitter_plan_note_longer">
         <item quantity="one">%1$d Pflanze muss länger als üblich warten: %2$s</item>
@@ -1022,17 +1043,17 @@
     <string name="sitter_pick_section_listed">Bei diesem Besuch</string>
     <string name="sitter_pick_section_not_listed">Nicht bei diesem Besuch</string>
     <string name="sitter_pick_section_resting">Ruhend</string>
-    <string name="sitter_pick_resting_hint">Wird normalerweise trocken gelassen. Hake eine an, um sie zu diesem Besuch hinzuzufügen.</string>
+    <string name="sitter_pick_resting_hint">Bleiben normalerweise trocken. Hak eine an, wenn sie diesmal Wasser bekommen soll.</string>
     <string name="sitter_pick_longer_tag">Länger als üblich</string>
     <string name="sitter_plan_share_pdf">Liste teilen (PDF)</string>
     <string name="sitter_plan_share_text">Als Text teilen</string>
 
     <string name="sitter_confirm_title">Letzten Besuch bestätigen</string>
     <string name="sitter_confirm_heading">Besuch am %1$s</string>
-    <string name="sitter_confirm_hint">Entferne den Haken bei Pflanzen, die der Sitter übersprungen hat. „Weiter“ trägt die übrigen als an diesem Tag gegossen ein.</string>
+    <string name="sitter_confirm_hint">Nimm den Haken bei Pflanzen raus, die der Sitter ausgelassen hat. Mit „Weiter“ werden die anderen für diesen Tag als gegossen eingetragen.</string>
     <string name="sitter_confirm_continue">Weiter</string>
-    <string name="sitter_confirm_did_not_happen">Der Besuch hat nicht stattgefunden</string>
-    <string name="sitter_confirm_did_not_happen_done">Als nicht stattgefunden markiert</string>
+    <string name="sitter_confirm_did_not_happen">Der Besuch ist ausgefallen</string>
+    <string name="sitter_confirm_did_not_happen_done">Als ausgefallen markiert</string>
     <plurals name="sitter_confirm_skipped">
         <item quantity="one">%d wurde an diesem Tag schon gegossen</item>
         <item quantity="other">%d wurden an diesem Tag schon gegossen</item>
@@ -1048,7 +1069,7 @@
     <string name="sitter_visits_heading">Sitter-Besuche</string>
     <string name="sitter_visit_state_planned">Geplant</string>
     <string name="sitter_visit_state_confirmed">Bestätigt</string>
-    <string name="sitter_visit_state_did_not_happen">Nicht stattgefunden</string>
+    <string name="sitter_visit_state_did_not_happen">Ausgefallen</string>
     <plurals name="sitter_visit_plant_count">
         <item quantity="one">%d Pflanze</item>
         <item quantity="other">%d Pflanzen</item>
@@ -1067,7 +1088,7 @@
 
     <string name="sitter_share_chooser_title">Pflanzenliste teilen</string>
     <string name="sitter_share_failed">PDF konnte nicht erstellt werden. Versuche stattdessen „Als Text teilen“.</string>
-    <string name="sitter_visit_title">Zu gießende Pflanzen am %1$s</string>
+    <string name="sitter_visit_title">Gießliste für %1$s</string>
     <plurals name="sitter_water_count">
         <item quantity="one">%d Pflanze gießen</item>
         <item quantity="other">%d Pflanzen gießen</item>
@@ -1075,23 +1096,23 @@
     <string name="sitter_room_none">Kein Raum</string>
     <string name="sitter_room_continued">%1$s (Fortsetzung)</string>
     <string name="sitter_no_photo">Kein Foto</string>
-    <string name="sitter_missed_tag">Letztes Mal verpasst</string>
-    <string name="sitter_footer_only_water">Gieße nur die Pflanzen auf dieser Seite</string>
+    <string name="sitter_missed_tag">Letztes Mal nicht gegossen</string>
+    <string name="sitter_footer_only_water">Gieß nur die Pflanzen auf dieser Seite</string>
     <string name="sitter_footer_page">Seite %1$d von %2$d</string>
     <string name="sitter_brand_name">YAPT</string>
     <string name="sitter_brand_line">Erstellt mit YAPT · %1$s</string>
     <string name="sitter_tips_heading">Gießtipps</string>
-    <string name="sitter_tip_soil">Prüfe zuerst die Erde: Ist sie 2–3 cm tief trocken, gieße.</string>
-    <string name="sitter_tip_slowly">Gieße langsam, bis unten etwas herausläuft.</string>
+    <string name="sitter_tip_soil">Fühl erst mal die Erde: Ist sie 2–3 cm tief trocken, dann gieß.</string>
+    <string name="sitter_tip_slowly">Gieß langsam, bis unten etwas Wasser rausläuft.</string>
     <string name="sitter_tip_saucer">Leere Untersetzer nach etwa 15 Minuten.</string>
     <string name="sitter_tip_doubt">Im Zweifel lieber trocken lassen.</string>
     <string name="sitter_text_bullet">- %1$s</string>
     <string name="sitter_text_name_species">%1$s (%2$s)</string>
     <string name="sitter_text_with_missed">%1$s · %2$s</string>
-    <string name="sitter_caption_single">Zu gießende Pflanzen am %1$s, nach Raum. Gieße nur, was auf dieser Seite steht.</string>
-    <string name="sitter_caption_multi">Zu gießende Pflanzen am %1$s, nach Raum. Gieße nur, was auf den Seiten 1 bis %2$d steht.</string>
+    <string name="sitter_caption_single">Gießliste für %1$s, nach Räumen sortiert. Gieß nur, was auf dieser Seite steht.</string>
+    <string name="sitter_caption_multi">Gießliste für %1$s, nach Räumen sortiert. Gieß nur, was auf den Seiten 1 bis %2$d steht.</string>
     <!-- Add plant wizard (#943, product ADR-0086) -->
-    <string name="add_plant_name_required">Pflanzenname ist erforderlich</string>
+    <string name="add_plant_name_required">Deine Pflanze braucht noch einen Namen</string>
     <string name="add_plant_step_progress">Schritt %1$d von %2$d</string>
     <string name="add_plant_step_details">Name und Standort</string>
     <string name="add_plant_step_photo">Foto</string>
@@ -1104,15 +1125,15 @@
     <string name="add_plant_intro_photo">Mit einem Foto erkennst du deine Pflanze in der Liste sofort, und es wird ihr Titelbild. Spätere Fotos zeigen, wie sie wächst. Du kannst das überspringen und jederzeit eins hinzufügen.</string>
     <string name="add_plant_intro_care">Wähle, welche Erinnerungen du möchtest. Gießen und Düngen sind die üblichen. Alles hier ist optional und lässt sich später unter „Pflanze bearbeiten“ ändern.</string>
     <string name="add_plant_intro_review">Prüfe, was angelegt wird. Tippe neben einer Zeile auf „Ändern“, um sie zu bearbeiten.</string>
-    <string name="info_strength_cd">Über die saisonale Menge</string>
+    <string name="info_strength_cd">Über die saisonale Stärke</string>
     <string name="info_fertilizing_seasons_cd">Über die Düngezeiten</string>
     <string name="info_fertilizing_seasons_text">Düngeerinnerungen kommen nur in den Jahreszeiten, die du auswählst. Die meisten Zimmerpflanzen wachsen im Frühling und Sommer und brauchen im Herbst und Winter wenig oder keinen Dünger. Eine Erinnerung, die in eine Pause fiele, wartet bis zur nächsten aktiven Jahreszeit.</string>
     <string name="info_dormancy_cd">Über das Ruhephasen-Zeitfenster</string>
     <string name="info_repotting_cd">Über die Umtopf-Erinnerung</string>
     <string name="info_repotting_seasons_cd">Über „Umtopfen bevorzugt im“</string>
-    <string name="info_strength_text">Pflanzen trinken im Winter weniger und im Sommer mehr. Das legt fest, wie stark sich das Gießintervall dieser Pflanze im Jahresverlauf dehnt und verkürzt. „App-Standard“ folgt den Einstellungen; „Benutzerdefiniert“ wählt eine Menge nur für diese Pflanze. „Fixieren“ behält das Intervall dieser Pflanze das ganze Jahr genau so, wie du es eingestellt hast – gut für Pflanzen, deren Bedarf sich kaum ändert.</string>
+    <string name="info_strength_text">Pflanzen trinken im Winter weniger und im Sommer mehr. Hier stellst du ein, wie stark sich das Gießintervall dieser Pflanze übers Jahr ändert. „App-Standard“ übernimmt den Wert aus den Einstellungen, mit „Eigene“ wählst du eine Stärke nur für diese Pflanze. „Fixiert“ lässt das Intervall das ganze Jahr genau so, wie du es eingestellt hast – gut für Pflanzen, deren Bedarf sich kaum ändert.</string>
     <string name="info_dormancy_text">Manche Pflanzen, etwa viele Kakteen und Sukkulenten, ruhen einige Monate und brauchen kaum Wasser. Wähle diese Monate, und Gießerinnerungen pausieren oder kommen seltener.</string>
-    <string name="info_repotting_text">Erinnert dich ans Umtopfen nach der gewählten Anzahl Monate, gezählt ab dem letzten Umtopfen oder ab dem Hinzufügen der Pflanze. Die meisten Zimmerpflanzen brauchen das alle ein bis zwei Jahre.</string>
+    <string name="info_repotting_text">Erinnert dich nach so vielen Monaten ans Umtopfen, wie du auswählst. Gezählt wird ab dem letzten Umtopfen oder ab dem Tag, an dem du die Pflanze hinzugefügt hast. Die meisten Zimmerpflanzen brauchen das alle ein bis zwei Jahre.</string>
     <string name="info_repotting_seasons_text">Verschiebt die Umtopf-Erinnerung in die nächstgelegene Jahreszeit, die du auswählst, damit das Umtopfen zu einer guten Zeit stattfindet, etwa im Frühling.</string>
     <string name="add_plant_review_heading">Was angelegt wird</string>
     <string name="add_plant_summary_change">Ändern</string>
@@ -1130,7 +1151,7 @@
         <item quantity="other">Umtopfen: alle %d Monate</item>
     </plurals>
     <string name="add_plant_summary_dormancy">Ruhephase: %1$s–%2$s</string>
-    <string name="add_plant_summary_strength">Gießmenge: %1$s</string>
+    <string name="add_plant_summary_strength">Saisonale Stärke: %1$s</string>
     <string name="add_plant_summary_repotting_seasons">Umtopf-Jahreszeiten: %1$s</string>
     <string name="add_plant_more_options">Weitere Optionen</string>
     <string name="add_plant_more_options_expanded">Aufgeklappt</string>
@@ -1150,17 +1171,17 @@
     </plurals>
     <!-- Care home-screen widget (#923, product ADR-0088) -->
     <string name="widget_care_label">YAPT Pflege</string>
-    <string name="widget_care_description">Pflanzen, die jetzt Wasser brauchen, und das Gießen von morgen</string>
+    <string name="widget_care_description">Was jetzt Wasser braucht und was morgen dran ist</string>
     <plurals name="widget_care_due_count">
-        <item quantity="one">%1$d Pflanze zu gießen</item>
-        <item quantity="other">%1$d Pflanzen zu gießen</item>
+        <item quantity="one">%1$d Pflanze braucht Wasser</item>
+        <item quantity="other">%1$d Pflanzen brauchen Wasser</item>
     </plurals>
     <plurals name="widget_care_due_label">
-        <item quantity="one">Pflanze zu gießen</item>
-        <item quantity="other">Pflanzen zu gießen</item>
+        <item quantity="one">Pflanze braucht Wasser</item>
+        <item quantity="other">Pflanzen brauchen Wasser</item>
     </plurals>
     <string name="widget_care_open_care_cd">%1$s. Öffnet Start</string>
-    <string name="widget_care_nothing_to_water">Heute nichts zu gießen</string>
+    <string name="widget_care_nothing_to_water">Heute musst du nichts gießen</string>
     <string name="widget_care_first_use">Füge in YAPT deine erste Pflanze hinzu, um zu sehen, was gegossen werden muss.</string>
     <string name="widget_care_group_overdue">Überfällig</string>
     <string name="widget_care_group_today">Heute</string>

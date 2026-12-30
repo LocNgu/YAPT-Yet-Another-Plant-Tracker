@@ -18,6 +18,11 @@ paths:
 - The German file started as a machine draft reviewed by the maintainer. Address the user with informal "du",
   keep button labels short, and reuse the existing terms (Start for the Home tab, Pflege, gießen, düngen, umtopfen, Ruhephase,
   Pflanzenfriedhof, Abwesenheitsmodus, Pflanzensitter, …). grep `values-de` before inventing a new one.
+- **Tone: casual and friendly**, like a friend who knows plants. Prefer "du" and a verb over passives and noun phrases
+  ("Noch nicht gedüngt", not "Noch kein Düngen eingetragen"). No blame ("Warum später als geplant?", not "Warum so spät?").
+- **Seasonal strength is "Saisonale Stärke"**, never "Menge": it changes the interval, not how much water a plant gets.
+- **Never end a sentence with a date placeholder.** German short months end in a dot ("14. Nov."), so `bis %1$s.` renders
+  "14. Nov..". Put the date mid-sentence or in brackets.
 
 ## Every new string ships in both files
 - `lintDebug` fails on `MissingTranslation` and `ExtraTranslation` (pinned to error in `app/build.gradle.kts`).

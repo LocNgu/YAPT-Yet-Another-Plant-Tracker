@@ -7,7 +7,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.util.Locale
 import java.util.TimeZone
@@ -15,7 +14,6 @@ import java.util.concurrent.TimeUnit
 
 // Robolectric: localized date patterns come from android.text.format.DateFormat (#1005).
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class DateUtilsTest {
 
     private val now = 1_700_000_000_000L // 2023-11-14 22:13:20 UTC
