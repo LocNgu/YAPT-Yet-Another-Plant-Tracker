@@ -34,7 +34,9 @@ private data class TripPlanSection(
     @StringRes val title: Int,
     val hint: String?,
     val rows: List<TripPlanRow>,
-    val tickable: Boolean = false
+    val tickable: Boolean = false,
+    /** The "May run dry" section says it in its header, so only the other groups tag their rows. */
+    val tagsDryRows: Boolean = true
 )
 
 private class TripPlanRowActions(
@@ -137,7 +139,8 @@ private fun beforeLeavingSections(state: TripPlanUiState.Ready): List<TripPlanSe
         TripPlanSection(
             title = R.string.trip_plan_may_run_dry,
             hint = stringResource(R.string.trip_plan_may_run_dry_hint),
-            rows = state.mayRunDry
+            rows = state.mayRunDry,
+            tagsDryRows = false
         )
     )
 }
@@ -196,7 +199,7 @@ private fun LazyListScope.tripPlanSection(
             checked = if (section.tickable) row.ticked else null,
             onCheckedChange = { actions.onToggle(row.plant.id) },
             onOpen = { actions.onOpenPlant(row.plant.id) },
-            tag = actions.dryTag.takeIf { row.mayRunDry }
+            tag = actions.dryTag.takeIf { section.tagsDryRows && row.mayRunDry }
         )
     }
 }

@@ -44,11 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapt.planttracker.R
 import com.yapt.planttracker.domain.away.AwayTripStatus
 import com.yapt.planttracker.domain.away.canConfirmOn
-import com.yapt.planttracker.domain.away.opensSitterRhythm
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitState
 import com.yapt.planttracker.domain.model.WateredBy
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Settings' always-visible Away mode section (product ADR-0065); [onMessage] shows a snackbar on the host. */
@@ -66,22 +64,7 @@ fun AwayModeSettingsSection(
     state?.let { current ->
         AwayModeSettingsContent(
             state = current,
-            actions = AwayModeActions(
-                onSave = { first, last, editingId, wateredBy ->
-                    val previous = current.periods.firstOrNull { it.id == editingId }
-                    val saved = viewModel.saveTrip(first, last, editingId, wateredBy)
-                    // The rhythm step follows the save, once it is stored, so the screen never opens on "no trip".
-                    if (opensSitterRhythm(previous, wateredBy)) {
-                        scope.launch {
-                            saved.join()
-                            navigation.onSitterRhythm()
-                        }
-                    }
-                },
-                onCancelTrip = { viewModel.cancelTrip() },
-                onImBack = { viewModel.imBack() },
-                onDeleteVisit = { id -> viewModel.deleteVisit(id) }
-            ),
+            actions = awayModeActions(current, viewModel, scope, navigation.onSitterRhythm),
             navigation = navigation,
             onConfirmVisit = { id -> confirmVisitViewModel?.open(id) }
         )

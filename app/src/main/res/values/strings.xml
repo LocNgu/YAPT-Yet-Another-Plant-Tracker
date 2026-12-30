@@ -918,6 +918,7 @@
     <string name="away_watered_by_nobody">Nobody</string>
     <string name="away_nobody_watering">Nobody is watering</string>
     <string name="away_action_trip_plan">Trip plan</string>
+    <string name="away_visits_removed_both">%1$s. %2$s</string>
     <plurals name="away_planned_visits_removed">
         <item quantity="one">Removed %1$d planned sitter visit</item>
         <item quantity="other">Removed %1$d planned sitter visits</item>

@@ -69,19 +69,13 @@ data class AwayModeUiState(
 }
 
 sealed interface AwayModeEvent {
-    data class VisitsRemoved(val count: Int) : AwayModeEvent
-
-    /** Still-planned visits deleted because the trip switched to nobody watering. */
-    data class PlannedVisitsRemoved(val count: Int) : AwayModeEvent
+    /**
+     * [count] visits fell outside the trip; [plannedCount] more were still planned when it switched to nobody
+     * watering. One event, because the host's snackbar replaces an earlier message with a later one (#522).
+     */
+    data class VisitsRemoved(val count: Int, val plannedCount: Int = 0) : AwayModeEvent
     data class Rejected(val validation: AwayPeriodValidation) : AwayModeEvent
 }
-
-internal data class AwayModeActions(
-    val onSave: (firstDay: LocalDate, lastDay: LocalDate, editingId: Long?, wateredBy: WateredBy) -> Unit,
-    val onCancelTrip: () -> Unit,
-    val onImBack: () -> Unit,
-    val onDeleteVisit: (visitId: Long) -> Unit = {}
-)
 
 /**
  * Backs Settings' Away mode section and the Care banner (product ADR-0065). Trips never touch a plant row.
@@ -147,8 +141,7 @@ class AwayModeViewModel(
             emptyList()
         }
         repository.updatePeriodAndDeleteVisits(updated, (stranded + cancelled).map { it.id })
-        reportRemovedVisits(stranded.size)
-        if (cancelled.isNotEmpty()) _events.tryEmit(AwayModeEvent.PlannedVisitsRemoved(cancelled.size))
+        reportRemovedVisits(stranded.size, cancelled.size)
     }
 
     fun cancelTrip(): Job = mutate { today, trips ->
@@ -181,8 +174,8 @@ class AwayModeViewModel(
     private fun currentId(trips: List<AwayPeriodWithVisits>, today: LocalDate): Long? =
         AwayPeriods.currentOrUpcoming(trips.map { it.period }, today)?.id
 
-    private fun reportRemovedVisits(count: Int) {
-        if (count > 0) _events.tryEmit(AwayModeEvent.VisitsRemoved(count))
+    private fun reportRemovedVisits(count: Int, plannedCount: Int = 0) {
+        if (count + plannedCount > 0) _events.tryEmit(AwayModeEvent.VisitsRemoved(count, plannedCount))
     }
 
     private fun mutate(block: suspend (LocalDate, List<AwayPeriodWithVisits>) -> Unit): Job = viewModelScope.launch {

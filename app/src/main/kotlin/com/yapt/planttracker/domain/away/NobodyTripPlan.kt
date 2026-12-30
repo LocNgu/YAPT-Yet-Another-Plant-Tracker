@@ -16,6 +16,10 @@ import java.time.temporal.ChronoUnit
 fun defaultWateredBy(trips: List<AwayPeriod>): WateredBy =
     trips.maxWithOrNull(compareBy({ it.createdAt }, { it.id }))?.wateredBy ?: WateredBy.NOBODY
 
+/** The date sheet's preselection: the edited trip's own choice, else [defaultWateredBy] for a new trip. */
+fun preselectedWateredBy(trips: List<AwayPeriod>, editingId: Long?): WateredBy =
+    trips.firstOrNull { it.id == editingId }?.wateredBy ?: defaultWateredBy(trips)
+
 /** The visits a switch to nobody deletes: still planned, from [today] on. Older and answered ones are records. */
 fun visitsCancelledByNobody(visits: List<SitterVisit>, today: LocalDate): List<SitterVisit> =
     visits.filter { it.state == SitterVisitState.PLANNED && it.day >= today }

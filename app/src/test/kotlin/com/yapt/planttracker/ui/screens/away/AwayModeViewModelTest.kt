@@ -30,11 +30,14 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -588,11 +591,11 @@ class AwayModeViewModelTest {
         assertEquals(WateredBy.NOBODY, stored.period.wateredBy)
         assertEquals(7, stored.period.visitEveryDays)
         assertEquals(listOf(past, confirmed), stored.visits.map { it.id })
-        assertEquals(listOf<AwayModeEvent>(AwayModeEvent.PlannedVisitsRemoved(2)), events)
+        assertEquals(listOf<AwayModeEvent>(AwayModeEvent.VisitsRemoved(count = 0, plannedCount = 2)), events)
     }
 
     @Test
-    fun `dates and choice changed together count no visit twice`() = runTest {
+    fun `dates and choice changed together report both counts in one message`() = runTest {
         val trip = addSitterTrip(today, today.plusDays(9))
         addVisit(trip.id, today.plusDays(2))
         addVisit(trip.id, today.plusDays(8))
@@ -603,9 +606,10 @@ class AwayModeViewModelTest {
         vm.saveTrip(today, today.plusDays(5), trip.id, WateredBy.NOBODY).join()
 
         assertTrue(repository.getAllWithVisits().single().visits.isEmpty())
+        val context = ApplicationProvider.getApplicationContext<Context>()
         assertEquals(
-            listOf(AwayModeEvent.VisitsRemoved(1), AwayModeEvent.PlannedVisitsRemoved(1)),
-            events
+            listOf("Removed 1 sitter visit that fell outside your trip. Removed 1 planned sitter visit"),
+            events.map { context.awayEventText(it, today) }
         )
     }
 
@@ -620,5 +624,45 @@ class AwayModeViewModelTest {
         val stored = repository.getAll().single()
         assertEquals(WateredBy.SITTER, stored.wateredBy)
         assertEquals(7, stored.visitEveryDays)
+    }
+
+    private suspend fun TestScope.rhythmStepsAfterSave(
+        trip: AwayPeriod?,
+        wateredBy: WateredBy
+    ): Int {
+        var opened = 0
+        val scope = CoroutineScope(Job() + mainDispatcherRule.testDispatcher)
+        val state = AwayModeUiState(today, listOfNotNull(trip))
+        val first = trip?.firstDay ?: today.plusDays(10)
+        val last = trip?.lastDay ?: today.plusDays(12)
+
+        awayModeActions(state, viewModel(), scope) { opened++ }.onSave(first, last, trip?.id, wateredBy)
+        scope.coroutineContext.job.children.forEach { it.join() }
+        return opened
+    }
+
+    @Test
+    fun `saving a new sitter trip goes on to the rhythm step`() = runTest {
+        assertEquals(1, rhythmStepsAfterSave(null, WateredBy.SITTER))
+    }
+
+    @Test
+    fun `saving a new trip nobody waters stays put`() = runTest {
+        assertEquals(0, rhythmStepsAfterSave(null, WateredBy.NOBODY))
+    }
+
+    @Test
+    fun `switching back to a sitter without a rhythm goes on to the rhythm step`() = runTest {
+        val trip = addSitterTrip(today.plusDays(3), today.plusDays(9), every = null)
+        repository.updatePeriod(trip.copy(wateredBy = WateredBy.NOBODY))
+
+        assertEquals(1, rhythmStepsAfterSave(trip.copy(wateredBy = WateredBy.NOBODY), WateredBy.SITTER))
+    }
+
+    @Test
+    fun `a plain edit of a sitter trip stays put`() = runTest {
+        val trip = addSitterTrip(today.plusDays(3), today.plusDays(9), every = null)
+
+        assertEquals(0, rhythmStepsAfterSave(trip, WateredBy.SITTER))
     }
 }

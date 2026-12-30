@@ -454,6 +454,16 @@ class AwayModeSettingsSectionTest {
     }
 
     @Test
+    fun editingPreselectsTheTripsOwnChoiceOverTheLastOne() {
+        val newer = trip(today.minusDays(30), today.minusDays(20)).copy(id = 8L, createdAt = 9L)
+        val edited = nobodyTrip(today.plusDays(3), today.plusDays(9)).copy(createdAt = 1L)
+        showSheet(listOf(newer, edited), edited.firstDay, edited.lastDay, editingId = edited.id)
+
+        composeTestRule.onNodeWithText("Nobody").assertIsSelected()
+        composeTestRule.onNodeWithText("A sitter").assertIsNotSelected()
+    }
+
+    @Test
     fun aNewTripPreselectsTheLastTripsChoice() {
         val past = trip(today.minusDays(30), today.minusDays(20))
         showSheet(listOf(past), today.plusDays(3), today.plusDays(9))

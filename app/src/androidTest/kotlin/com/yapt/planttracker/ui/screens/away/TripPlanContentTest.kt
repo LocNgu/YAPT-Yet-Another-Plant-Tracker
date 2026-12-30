@@ -96,14 +96,20 @@ class TripPlanContentTest {
     }
 
     @Test
-    fun aPlantThatMayRunDryIsTagged() {
+    fun aPlantThatMayRunDryIsTaggedInAnotherGroupButNotUnderItsOwnHeader() {
         setContent(
-            state(NobodyTripPhase.LAST_DAY, check = emptyList(), dry = listOf(row(3, "Fern", mayRunDry = true)))
+            state(
+                NobodyTripPhase.LAST_DAY,
+                water = listOf(row(1, "Basil", ticked = true, mayRunDry = true)),
+                check = emptyList(),
+                dry = listOf(row(3, "Fern", mayRunDry = true))
+            )
         )
 
+        composeTestRule.onNode(hasText("Basil") and hasText("May run dry")).assertIsDisplayed()
         scrollTo("Fern")
         composeTestRule.onNodeWithText("May run dry · 1").assertIsDisplayed()
-        composeTestRule.onNode(hasText("Fern") and hasText("May run dry")).assertIsDisplayed()
+        composeTestRule.onNode(hasText("Fern") and hasText("May run dry")).assertDoesNotExist()
     }
 
     @Test

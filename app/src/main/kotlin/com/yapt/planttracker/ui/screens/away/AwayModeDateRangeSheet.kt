@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.yapt.planttracker.R
 import com.yapt.planttracker.domain.away.AwayPeriodValidation
 import com.yapt.planttracker.domain.away.AwayPeriods
-import com.yapt.planttracker.domain.away.defaultWateredBy
+import com.yapt.planttracker.domain.away.preselectedWateredBy
 import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.ui.util.labelRes
 import java.time.Instant
@@ -70,11 +70,7 @@ internal fun AwayModeDateRangeSheet(
     onDismiss: () -> Unit,
     onSave: (firstDay: LocalDate, lastDay: LocalDate, wateredBy: WateredBy) -> Unit
 ) {
-    var wateredBy by rememberSaveable {
-        mutableStateOf(
-            state.periods.firstOrNull { it.id == editingId }?.wateredBy ?: defaultWateredBy(state.periods)
-        )
-    }
+    var wateredBy by rememberSaveable { mutableStateOf(preselectedWateredBy(state.periods, editingId)) }
     val pickerState = rememberDateRangePickerState(
         initialSelectedStartDateMillis = initialRange?.first?.toDatePickerMillis(),
         initialSelectedEndDateMillis = initialRange?.second?.toDatePickerMillis(),

@@ -337,6 +337,14 @@ class NobodyTripPlanTest {
     }
 
     @Test
+    fun `editing preselects the trip's own choice, not the one a new trip would get`() {
+        val trips = listOf(trip(1, 1, WateredBy.NOBODY), trip(2, 9, WateredBy.SITTER))
+
+        assertEquals(WateredBy.NOBODY, preselectedWateredBy(trips, editingId = 1))
+        assertEquals(WateredBy.SITTER, preselectedWateredBy(trips, editingId = null))
+    }
+
+    @Test
     fun `a switch to nobody takes only the planned visits from today on`() {
         fun visit(id: Long, offset: Long, state: SitterVisitState) =
             SitterVisit(id = id, awayPeriodId = 1, day = day(offset), state = state)
