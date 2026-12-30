@@ -16,7 +16,8 @@ object WhatsNewContent {
         versionName = "Unreleased",
         added = listOf(
             "A trip can now have nobody watering, with a plan for before you leave and when you're back"
-        )
+        ),
+        fixed = listOf("A plant that dries out early around a trip can now shorten its watering interval.")
     )
 
     // Released entries only, newest first — promoted from `unreleased` at release-cut. 0.20.0 and older

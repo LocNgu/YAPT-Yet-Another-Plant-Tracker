@@ -474,8 +474,8 @@ fun PlantListScreen(
                                     onLongClick = { viewModel.toggleSelection(status.plant.id) },
                                     onToggleSelect = { viewModel.toggleSelection(status.plant.id) },
                                     // #586 fast path: only an off-schedule watering asks why. A gap
-                                    // that overlaps the plant's dormancy window or an away trip skips the
-                                    // prompt too (#699/#761, product ADR-0044; #897, product ADR-0065) via
+                                    // that overlaps the plant's dormancy window, or a long one over an away
+                                    // trip, skips the prompt too (product ADR-0044, ADR-0093) via
                                     // skipsWateringReasonPrompt — see CalendarScreen's requestWater
                                     // for the full rationale (a persisted answer could poison a later
                                     // correctionStreak() window even though this observation is

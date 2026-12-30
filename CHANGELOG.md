@@ -15,6 +15,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 ### Added
 - **Trips nobody waters** (#1079, product ADR-0091) — a trip now asks **Who waters?**: A sitter or Nobody. With nobody there is no sitter rhythm or visit planning; a **Trip plan** (from Settings and the Home banner) shows what to water before leaving, covering the whole trip, and what will need water on return. Logging opens on the last day at home. Switching a trip to Nobody removes its planned visits. **Edit dates** is now **Edit trip**. Existing trips stay sitter trips. DB version 24 and backup schema 27.
 
+### Fixed
+- **An early watering after a trip can teach the interval again** (#1078, product ADR-0093) — a watering gap that overlaps an Away mode trip now counts when the plant needed it and the gap is no longer than the interval: "Why now?" is asked on Plant Detail, Home, Plant List and Calendar, "Soil was already too dry" is offered on Log watering, and "The plant needed it" shortens the interval as it would without a trip. Late, unanswered, sitter and bulk waterings around a trip still change nothing, and waterings already logged are not re-evaluated. No schema change.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added

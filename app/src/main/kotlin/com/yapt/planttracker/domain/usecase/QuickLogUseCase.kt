@@ -719,7 +719,11 @@ class QuickLogUseCase(
         plant: Plant,
         reason: WateringReason?,
         loggedAt: Long
-    ): WateringFeedback? = adaptiveObservation.feedbackForLog(plant, reason?.toWateringFeedback(), loggedAt)
+    ): WateringFeedback? {
+        val feedback = reason?.toWateringFeedback() ?: return null
+        // The observation judges the fresh row, so the stored answer must be judged on it too.
+        return adaptiveObservation.feedbackForLog(freshOrSnapshot(plant), feedback, loggedAt)
+    }
 
     private fun alreadyLoggedMessage(plant: Plant, careType: CareType): String = when (careType) {
         CareType.WATER -> application.getString(R.string.quick_log_already_watered, plant.name)

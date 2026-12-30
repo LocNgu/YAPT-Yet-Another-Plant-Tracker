@@ -1,6 +1,6 @@
 # Product ADR-0067: "Soil was already too dry" on the Log watering picker; Care tiles use the picker
 
-**Status**: accepted
+**Status**: accepted — the table's Away trip row ("Gap spans dormancy or an Away trip") amended by [ADR-0093](0093-early-watering-after-a-trip-still-counts.md)
 
 **Date**: 2026-10-19
 
