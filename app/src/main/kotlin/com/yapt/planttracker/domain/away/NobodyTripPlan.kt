@@ -139,7 +139,7 @@ object NobodyTripPlanner {
             water = water,
             checkTheSoil = check,
             mayRunDry = dues.filter { it.plant.id in dryIds && it.plant.id !in listed }.map { row(it) },
-            whenBack = dueOnReturn(input, lastDay),
+            whenBack = dueOnReturn(input, lastDay, if (onLastDay) dues.rescheduledToday(input) else emptyList()),
             wateredTodayCount = if (onLastDay) visible.count { it.id in wateredToday } else 0
         )
     }
@@ -174,11 +174,22 @@ object NobodyTripPlanner {
     private fun Plant.isRescheduledToday(input: NobodyTripPlanInput): Boolean =
         isRescheduledOn(input.today, input.careLogs, input.seasonalAmplitude, input.hemisphere)
 
-    /** Everything due by the last day, assuming what is due by the last day at home gets watered then. */
-    private fun dueOnReturn(input: NobodyTripPlanInput, lastDay: LocalDate): List<NobodyTripPlant> =
-        VisitProjector.project(
+    private fun List<WateringDue>.rescheduledToday(input: NobodyTripPlanInput): List<WateringDue> =
+        filter { it.plant.isRescheduledToday(input) }
+
+    /**
+     * Everything due by the last day, assuming what is due by the last day at home gets watered then. The
+     * [leftDry] plants are not offered for watering (rescheduled today), so they keep their real due date.
+     */
+    private fun dueOnReturn(
+        input: NobodyTripPlanInput,
+        lastDay: LocalDate,
+        leftDry: List<WateringDue>
+    ): List<NobodyTripPlant> {
+        val leftDryIds = leftDry.mapTo(HashSet()) { it.plant.id }
+        val projected = VisitProjector.project(
             VisitProjectionInput(
-                plants = input.plants,
+                plants = input.plants.filter { it.id !in leftDryIds },
                 careLogs = input.careLogs,
                 trip = input.trip,
                 visits = emptyList(),
@@ -189,4 +200,9 @@ object NobodyTripPlanner {
                 hemisphere = input.hemisphere
             )
         ).listed.map { NobodyTripPlant(it.plant, it.dueDate) }
+        val unwatered = leftDry
+            .filter { it.dueDate <= input.trip.lastDay }
+            .map { NobodyTripPlant(it.plant, it.dueDate) }
+        return (projected + unwatered).sortedWith(dueOrder)
+    }
 }

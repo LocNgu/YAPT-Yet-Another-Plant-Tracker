@@ -61,9 +61,11 @@ class AwayModeBannerTest {
             AwayModeBannerContent(
                 AwayModeUiState(today, periods),
                 onImBack = { imBackCalls++ },
-                onPlanVisit = { planVisitCalls++ },
-                onBeforeYouLeave = { beforeLeaveCalls++ },
-                onTripPlan = { tripPlanCalls++ }
+                navigation = AwayModeNavigation(
+                    onPlanVisit = { planVisitCalls++ },
+                    onBeforeYouLeave = { beforeLeaveCalls++ },
+                    onTripPlan = { tripPlanCalls++ }
+                )
             )
         }
     }

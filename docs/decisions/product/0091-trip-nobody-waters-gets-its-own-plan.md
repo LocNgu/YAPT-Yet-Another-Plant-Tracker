@@ -35,7 +35,8 @@ questions).
 - Only on `L` can plants be ticked and logged, through `QuickLogUseCase.bulkLog`. Before `L` the plan is a read-only
   preview. A plant watered today, or rescheduled today (product ADR-0083), is not offered for watering.
 - **When you're back** lists what is due by `E`, longest overdue first. Until the trip starts it assumes that what is
-  due by `L` gets watered then; from the first trip day it uses real logs only.
+  due by `L` gets watered then; from the first trip day it uses real logs only. A plant
+  rescheduled today on `L` is not assumed watered and keeps its real due date.
 
 ## Consequences
 

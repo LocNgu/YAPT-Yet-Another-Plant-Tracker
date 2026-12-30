@@ -226,6 +226,21 @@ class NobodyTripPlanTest {
     }
 
     @Test
+    fun `rescheduled today to the last day itself, it is not assumed watered on return`() {
+        val rescheduled = plant(1).copy(
+            wateringDueDateOverride = millis(day(0)),
+            wateringDueDateOverrideMadeAt = millis(day(0))
+        )
+        val logs = listOf(water(1, day(-13)), water(2, day(-20)))
+
+        val plan = plan(listOf(rescheduled, plant(2, 20)), logs)
+
+        assertEquals(listOf(2L), plan.water.ids())
+        assertEquals(listOf(1L), plan.whenBack.ids())
+        assertEquals(listOf(day(0)), plan.whenBack.map { it.dueDate })
+    }
+
+    @Test
     fun `a never watered plant is under water, dated today`() {
         val today = day(-4)
 

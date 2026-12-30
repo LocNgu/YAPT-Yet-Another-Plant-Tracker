@@ -48,10 +48,8 @@ fun AwayModeBanner(
         AwayModeBannerContent(
             it,
             onImBack = { viewModel.imBack() },
-            onPlanVisit = navigation.onPlanVisit,
-            onBeforeYouLeave = navigation.onBeforeYouLeave,
-            onConfirmVisit = { id -> confirmVisitViewModel?.open(id) },
-            onTripPlan = navigation.onTripPlan
+            navigation = navigation,
+            onConfirmVisit = { id -> confirmVisitViewModel?.open(id) }
         )
     }
 }
@@ -60,13 +58,11 @@ fun AwayModeBanner(
 internal fun AwayModeBannerContent(
     state: AwayModeUiState,
     onImBack: () -> Unit,
-    onPlanVisit: () -> Unit = {},
-    onBeforeYouLeave: () -> Unit = {},
-    onConfirmVisit: (visitId: Long) -> Unit = {},
-    onTripPlan: () -> Unit = {}
+    navigation: AwayModeNavigation = AwayModeNavigation(),
+    onConfirmVisit: (visitId: Long) -> Unit = {}
 ) {
     Column {
-        AwayTripBanner(state, onImBack, onPlanVisit, onBeforeYouLeave, onTripPlan)
+        AwayTripBanner(state, onImBack, navigation)
         VisitsToConfirmPrompt(state, onConfirmVisit)
     }
 }
@@ -114,9 +110,7 @@ private fun VisitsToConfirmPrompt(state: AwayModeUiState, onConfirmVisit: (visit
 private fun AwayTripBanner(
     state: AwayModeUiState,
     onImBack: () -> Unit,
-    onPlanVisit: () -> Unit,
-    onBeforeYouLeave: () -> Unit,
-    onTripPlan: () -> Unit
+    navigation: AwayModeNavigation
 ) {
     if (!state.showsBanner) return
     val status = state.status
@@ -155,7 +149,7 @@ private fun AwayTripBanner(
                         .semantics { stateDescription = stateText }
                 )
             }
-            AwayTripBannerActions(state, onImBack, onPlanVisit, onBeforeYouLeave, onTripPlan)
+            AwayTripBannerActions(state, onImBack, navigation)
         }
     }
 }
@@ -166,9 +160,7 @@ private fun AwayTripBanner(
 private fun AwayTripBannerActions(
     state: AwayModeUiState,
     onImBack: () -> Unit,
-    onPlanVisit: () -> Unit,
-    onBeforeYouLeave: () -> Unit,
-    onTripPlan: () -> Unit
+    navigation: AwayModeNavigation
 ) {
     val away = state.status is AwayTripStatus.Away
     FlowRow(
@@ -176,15 +168,17 @@ private fun AwayTripBannerActions(
         horizontalArrangement = Arrangement.End
     ) {
         if (state.isNobodyTrip) {
-            TextButton(onClick = onTripPlan) { Text(stringResource(R.string.away_action_trip_plan)) }
+            TextButton(onClick = navigation.onTripPlan) { Text(stringResource(R.string.away_action_trip_plan)) }
         } else if (away) {
-            TextButton(onClick = onPlanVisit) { Text(stringResource(R.string.away_action_plan_visit)) }
+            TextButton(onClick = navigation.onPlanVisit) { Text(stringResource(R.string.away_action_plan_visit)) }
         }
         if (away) {
             TextButton(onClick = onImBack) { Text(stringResource(R.string.away_action_back)) }
         }
         if (!state.isNobodyTrip && state.canOpenBeforeYouLeave) {
-            TextButton(onClick = onBeforeYouLeave) { Text(stringResource(R.string.away_action_before_leave)) }
+            TextButton(onClick = navigation.onBeforeYouLeave) {
+                Text(stringResource(R.string.away_action_before_leave))
+            }
         }
     }
 }
