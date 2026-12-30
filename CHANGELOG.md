@@ -12,6 +12,9 @@ The human promotes `[Unreleased]` → a versioned heading when cutting a release
 
 ## [Unreleased]
 
+### Added
+- **Trips nobody waters** (#1079, product ADR-0091) — a trip now asks **Who waters?**: A sitter or Nobody. With nobody there is no sitter rhythm or visit planning; a **Trip plan** (from Settings and the Home banner) shows what to water before leaving, covering the whole trip, and what will need water on return. Logging opens on the last day at home. Switching a trip to Nobody removes its planned visits. **Edit dates** is now **Edit trip**. Existing trips stay sitter trips. DB version 24 and backup schema 27.
+
 ## [0.44.0] - 2026-12-01
 
 ### Added

@@ -1,6 +1,6 @@
 # Product ADR-0076: Away mode lines up waterings around a trip — hold for the last day, bring forward on it
 
-**Status**: accepted
+**Status**: accepted — what is listed before a trip nobody waters amended by [ADR-0091](0091-trip-nobody-waters-gets-its-own-plan.md)
 
 **Date**: 2026-10-30
 

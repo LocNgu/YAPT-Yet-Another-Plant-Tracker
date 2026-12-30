@@ -22,8 +22,8 @@ class PlantFamilyBackupTest {
     )
 
     @Test
-    fun `schema version is 26`() {
-        assertEquals(26, CURRENT_SCHEMA_VERSION)
+    fun `schema version is 27`() {
+        assertEquals(27, CURRENT_SCHEMA_VERSION)
     }
 
     @Test

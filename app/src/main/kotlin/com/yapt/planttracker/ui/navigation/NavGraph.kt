@@ -54,6 +54,8 @@ import com.yapt.planttracker.ui.screens.away.PlanVisitScreen
 import com.yapt.planttracker.ui.screens.away.PlanVisitViewModel
 import com.yapt.planttracker.ui.screens.away.SitterRhythmScreen
 import com.yapt.planttracker.ui.screens.away.SitterRhythmViewModel
+import com.yapt.planttracker.ui.screens.away.TripPlanScreen
+import com.yapt.planttracker.ui.screens.away.TripPlanViewModel
 import com.yapt.planttracker.ui.screens.calendar.CalendarScreen
 import com.yapt.planttracker.ui.screens.calendar.CalendarViewModel
 import com.yapt.planttracker.ui.screens.graveyard.GraveyardScreen
@@ -580,6 +582,23 @@ fun YaptNavGraph(
                     )
                 )
                 BeforeYouLeaveScreen(
+                    vm,
+                    onNavigateBack = { navController.popBackStackOnce(backStackEntry) },
+                    onOpenPlant = { plantId -> navController.navigate(Screen.PlantDetail.createRoute(plantId)) }
+                )
+            }
+
+            composable(Screen.TripPlan.route) { backStackEntry ->
+                val vm: TripPlanViewModel = viewModel(
+                    factory = TripPlanViewModel.Factory(
+                        app.awayPeriodRepository,
+                        app.plantRepository,
+                        app.careLogRepository,
+                        app.quickLogUseCase,
+                        app.settingsDataStore
+                    )
+                )
+                TripPlanScreen(
                     vm,
                     onNavigateBack = { navController.popBackStackOnce(backStackEntry) },
                     onOpenPlant = { plantId -> navController.navigate(Screen.PlantDetail.createRoute(plantId)) }

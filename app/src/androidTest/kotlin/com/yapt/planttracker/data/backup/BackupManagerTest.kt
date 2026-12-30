@@ -226,6 +226,19 @@ class BackupManagerTest {
     }
 
     @Test
+    fun roundTrip_restoresWhoWaters() = runBlocking {
+        val trip = AwayPeriodEntity(1L, 20_000L, 20_010L, null, 5000L, wateredBy = "NOBODY")
+        db.awayPeriodDao().insertPeriod(trip)
+        val exportUri = Uri.fromFile(tmpFolder.newFile("nobody.yapt"))
+        assertTrue(backupManager.exportBackup(exportUri, includePhotos = false) is BackupResult.ExportSuccess)
+
+        db.awayPeriodDao().deleteAll()
+        assertTrue(backupManager.importBackup(exportUri) is BackupResult.ImportSuccess)
+
+        assertEquals(listOf(trip), db.awayPeriodDao().getAllPeriods())
+    }
+
+    @Test
     fun import_replacesExistingTripsAndVisits() = runBlocking {
         insertTripWithConfirmedVisit()
         val backupJson = """

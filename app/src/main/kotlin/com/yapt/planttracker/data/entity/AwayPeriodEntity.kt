@@ -1,5 +1,6 @@
 package com.yapt.planttracker.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -12,5 +13,7 @@ data class AwayPeriodEntity(
     val firstDay: Long,
     val lastDay: Long,
     val visitEveryDays: Int?,
-    val createdAt: Long
+    val createdAt: Long,
+    @ColumnInfo(defaultValue = "SITTER")
+    val wateredBy: String = "SITTER"
 )

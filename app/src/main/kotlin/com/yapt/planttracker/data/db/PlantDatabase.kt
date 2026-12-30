@@ -47,7 +47,7 @@ abstract class PlantDatabase : RoomDatabase() {
     companion object {
         // Single source of truth for the schema version, shared with the @Database
         // annotation above so the developer-mode build-info row can never drift from it (#520).
-        const val DB_VERSION = 23
+        const val DB_VERSION = 24
 
         @Volatile
         private var INSTANCE: PlantDatabase? = null
@@ -403,6 +403,13 @@ abstract class PlantDatabase : RoomDatabase() {
             }
         }
 
+        // #1079 (product ADR-0091): who waters during a trip. Existing trips were all planned around a sitter.
+        val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE away_periods ADD COLUMN wateredBy TEXT NOT NULL DEFAULT 'SITTER'")
+            }
+        }
+
         fun getInstance(context: Context): PlantDatabase {
             return INSTANCE ?: synchronized(this) {
                 Room.databaseBuilder(
@@ -432,7 +439,8 @@ abstract class PlantDatabase : RoomDatabase() {
                         MIGRATION_19_20,
                         MIGRATION_20_21,
                         MIGRATION_21_22,
-                        MIGRATION_22_23
+                        MIGRATION_22_23,
+                        MIGRATION_23_24
                     )
                     .build()
                     .also { INSTANCE = it }

@@ -19,10 +19,11 @@ internal fun confirmVisitViewModel(app: YaptApplication): ConfirmVisitViewModel 
     factory = ConfirmVisitViewModel.Factory(app.awayPeriodRepository, app.plantRepository, app.quickLogUseCase)
 )
 
-/** Where the Settings section and the Care banner send the owner: the sitter rhythm, Before you leave, plan a visit. */
+/** Where the Settings section and the Care banner send the owner: the sitter screens and the trip plan. */
 internal fun NavController.awayModeNavigation() = AwayModeNavigation(
     onSitterRhythm = { navigate(Screen.SitterRhythm.route) },
     onBeforeYouLeave = { navigate(Screen.BeforeYouLeave.route) },
     onPlanVisit = { navigate(Screen.PlanSitterVisit.createRoute()) },
-    onEditVisit = { day -> navigate(Screen.PlanSitterVisit.createRoute(day)) }
+    onEditVisit = { day -> navigate(Screen.PlanSitterVisit.createRoute(day)) },
+    onTripPlan = { navigate(Screen.TripPlan.route) }
 )

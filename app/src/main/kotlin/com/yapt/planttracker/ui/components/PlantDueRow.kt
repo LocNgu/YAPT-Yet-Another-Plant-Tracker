@@ -44,7 +44,8 @@ fun PlantDueRow(
     modifier: Modifier = Modifier,
     checked: Boolean? = null,
     onCheckedChange: (Boolean) -> Unit = {},
-    onOpen: (() -> Unit)? = null
+    onOpen: (() -> Unit)? = null,
+    tag: String? = null
 ) {
     val openLabel = stringResource(R.string.cd_open_plant_details)
     val rowModifier = when {
@@ -96,6 +97,13 @@ fun PlantDueRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                tag?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
     }

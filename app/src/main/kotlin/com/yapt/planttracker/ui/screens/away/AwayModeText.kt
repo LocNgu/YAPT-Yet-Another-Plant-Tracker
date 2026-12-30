@@ -42,6 +42,8 @@ internal fun Context.awayValidationText(validation: AwayPeriodValidation, today:
 internal fun Context.awayEventText(event: AwayModeEvent, today: LocalDate): String = when (event) {
     is AwayModeEvent.VisitsRemoved ->
         resources.getQuantityString(R.plurals.away_visits_removed, event.count, event.count)
+    is AwayModeEvent.PlannedVisitsRemoved ->
+        resources.getQuantityString(R.plurals.away_planned_visits_removed, event.count, event.count)
     is AwayModeEvent.Rejected -> awayValidationText(event.validation, today)
 }
 

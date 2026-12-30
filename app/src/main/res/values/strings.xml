@@ -909,10 +909,19 @@
     <string name="away_state_planned">Trip planned</string>
     <string name="away_state_away">Away</string>
     <string name="away_action_plan">Plan a trip</string>
-    <string name="away_action_edit">Edit dates</string>
+    <string name="away_action_edit">Edit trip</string>
     <string name="away_action_cancel">Cancel trip</string>
     <string name="away_action_back">I\'m back</string>
     <string name="away_sheet_save">Save</string>
+    <string name="away_watered_by_title">Who waters?</string>
+    <string name="away_watered_by_sitter">A sitter</string>
+    <string name="away_watered_by_nobody">Nobody</string>
+    <string name="away_nobody_watering">Nobody is watering</string>
+    <string name="away_action_trip_plan">Trip plan</string>
+    <plurals name="away_planned_visits_removed">
+        <item quantity="one">Removed %1$d planned sitter visit</item>
+        <item quantity="other">Removed %1$d planned sitter visits</item>
+    </plurals>
     <string name="away_error_first_after_last">The first day can\'t be after the last day.</string>
     <string name="away_error_ends_in_past">The last day can\'t be in the past.</string>
     <string name="away_error_too_long">A trip can last at most %1$d days.</string>
@@ -998,6 +1007,18 @@
         <item quantity="other">%d were already watered today</item>
     </plurals>
     <string name="before_leave_logged_with_skipped">%1$s · %2$s</string>
+
+    <string name="trip_plan_title">Trip plan</string>
+    <string name="trip_plan_no_trip">There is no trip to plan right now.</string>
+    <string name="trip_plan_before_heading">Before you leave</string>
+    <string name="trip_plan_back_heading">When you\'re back</string>
+    <string name="trip_plan_preview">You can tick and log these on your last day at home, %1$s.</string>
+    <string name="trip_plan_water_by_last_day">Water by your last day</string>
+    <string name="trip_plan_check_soil_hint">Water only if the soil is dry.</string>
+    <string name="trip_plan_may_run_dry">May run dry</string>
+    <string name="trip_plan_may_run_dry_hint">These wait at least half again longer than usual, even if watered on your last day.</string>
+    <string name="trip_plan_nothing_before">Nothing to water before you leave.</string>
+    <string name="trip_plan_nothing_back">Nothing is due by %1$s.</string>
 
     <string name="sitter_plan_title">Plan a sitter visit</string>
     <string name="sitter_plan_no_trip">Plan a trip first, then plan the sitter\'s visits here.</string>

@@ -13,13 +13,16 @@ import com.yapt.planttracker.domain.away.AwayPeriods
 import com.yapt.planttracker.domain.away.AwayTripStatus
 import com.yapt.planttracker.domain.away.awayTripStatus
 import com.yapt.planttracker.domain.away.canOpenBeforeYouLeave
+import com.yapt.planttracker.domain.away.defaultWateredBy
 import com.yapt.planttracker.domain.away.settingsVisitTrip
 import com.yapt.planttracker.domain.away.showsBanner
+import com.yapt.planttracker.domain.away.visitsCancelledByNobody
 import com.yapt.planttracker.domain.away.visitsToConfirmAfterTrip
 import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.AwayPeriodWithVisits
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.util.dayChangeTicker
 import com.yapt.planttracker.worker.ReminderScheduler
 import kotlinx.coroutines.Job
@@ -43,6 +46,16 @@ data class AwayModeUiState(
     val trips: List<AwayPeriodWithVisits> = emptyList()
 ) {
     val status: AwayTripStatus = awayTripStatus(periods, today)
+
+    /** The current or upcoming trip. */
+    val trip: AwayPeriod?
+        get() = when (status) {
+            AwayTripStatus.None -> null
+            is AwayTripStatus.Upcoming -> status.trip
+            is AwayTripStatus.Away -> status.trip
+        }
+
+    val isNobodyTrip: Boolean get() = trip?.wateredBy == WateredBy.NOBODY
     val showsBanner: Boolean get() = status.showsBanner(today)
 
     /** Before you leave is open: the trip is upcoming and starts within the banner's lead window (ADR-0076). */
@@ -57,11 +70,14 @@ data class AwayModeUiState(
 
 sealed interface AwayModeEvent {
     data class VisitsRemoved(val count: Int) : AwayModeEvent
+
+    /** Still-planned visits deleted because the trip switched to nobody watering. */
+    data class PlannedVisitsRemoved(val count: Int) : AwayModeEvent
     data class Rejected(val validation: AwayPeriodValidation) : AwayModeEvent
 }
 
 internal data class AwayModeActions(
-    val onSave: (firstDay: LocalDate, lastDay: LocalDate, editingId: Long?) -> Unit,
+    val onSave: (firstDay: LocalDate, lastDay: LocalDate, editingId: Long?, wateredBy: WateredBy) -> Unit,
     val onCancelTrip: () -> Unit,
     val onImBack: () -> Unit,
     val onDeleteVisit: (visitId: Long) -> Unit = {}
@@ -88,7 +104,16 @@ class AwayModeViewModel(
 
     private val mutationLock = Mutex()
 
-    fun saveTrip(firstDay: LocalDate, lastDay: LocalDate, editingId: Long?): Job = mutate { today, trips ->
+    /**
+     * [wateredBy] `null` keeps the edited trip's choice, or takes [defaultWateredBy] for a new one. Switching a
+     * trip to nobody deletes its still-planned visits in the same transaction as the trip update.
+     */
+    fun saveTrip(
+        firstDay: LocalDate,
+        lastDay: LocalDate,
+        editingId: Long?,
+        wateredBy: WateredBy? = null
+    ): Job = mutate { today, trips ->
         val periods = trips.map { it.period }
         val validation = AwayPeriods.validate(firstDay, lastDay, today, periods, editingId)
         if (validation != AwayPeriodValidation.Valid) {
@@ -97,16 +122,33 @@ class AwayModeViewModel(
         }
         val editing = editingId?.let { id -> trips.firstOrNull { it.period.id == id } }
         when {
-            editingId == null -> repository.addPeriod(AwayPeriod(firstDay = firstDay, lastDay = lastDay))
-            editing != null -> {
-                val stranded = AwayPeriods.visitsOutside(editing.visits, firstDay, lastDay)
-                repository.updatePeriodAndDeleteVisits(
-                    editing.period.copy(firstDay = firstDay, lastDay = lastDay),
-                    stranded.map { it.id }
+            editingId == null -> repository.addPeriod(
+                AwayPeriod(
+                    firstDay = firstDay,
+                    lastDay = lastDay,
+                    wateredBy = wateredBy ?: defaultWateredBy(periods)
                 )
-                reportRemovedVisits(stranded.size)
+            )
+            editing != null -> {
+                val target = wateredBy ?: editing.period.wateredBy
+                val updated = editing.period.copy(firstDay = firstDay, lastDay = lastDay, wateredBy = target)
+                updateTrip(editing, updated, today)
             }
         }
+    }
+
+    private suspend fun updateTrip(editing: AwayPeriodWithVisits, updated: AwayPeriod, today: LocalDate) {
+        val stranded = AwayPeriods.visitsOutside(editing.visits, updated.firstDay, updated.lastDay)
+        val switchesToNobody =
+            editing.period.wateredBy != WateredBy.NOBODY && updated.wateredBy == WateredBy.NOBODY
+        val cancelled = if (switchesToNobody) {
+            visitsCancelledByNobody(editing.visits - stranded.toSet(), today)
+        } else {
+            emptyList()
+        }
+        repository.updatePeriodAndDeleteVisits(updated, (stranded + cancelled).map { it.id })
+        reportRemovedVisits(stranded.size)
+        if (cancelled.isNotEmpty()) _events.tryEmit(AwayModeEvent.PlannedVisitsRemoved(cancelled.size))
     }
 
     fun cancelTrip(): Job = mutate { today, trips ->
