@@ -19,6 +19,7 @@ import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.domain.usecase.QuickLogUseCase
 import io.mockk.every
 import io.mockk.mockk
@@ -103,8 +104,19 @@ class SitterFlowFixture {
         return saved
     }
 
-    suspend fun addTrip(first: LocalDate, last: LocalDate, visitEveryDays: Int? = null): AwayPeriod {
-        val period = AwayPeriod(firstDay = first, lastDay = last, visitEveryDays = visitEveryDays, createdAt = 1L)
+    suspend fun addTrip(
+        first: LocalDate,
+        last: LocalDate,
+        visitEveryDays: Int? = null,
+        wateredBy: WateredBy = WateredBy.SITTER
+    ): AwayPeriod {
+        val period = AwayPeriod(
+            firstDay = first,
+            lastDay = last,
+            visitEveryDays = visitEveryDays,
+            createdAt = 1L,
+            wateredBy = wateredBy
+        )
         return period.copy(id = awayRepo.addPeriod(period))
     }
 

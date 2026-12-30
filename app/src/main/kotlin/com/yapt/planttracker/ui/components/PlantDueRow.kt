@@ -44,7 +44,8 @@ fun PlantDueRow(
     modifier: Modifier = Modifier,
     checked: Boolean? = null,
     onCheckedChange: (Boolean) -> Unit = {},
-    onOpen: (() -> Unit)? = null
+    onOpen: (() -> Unit)? = null,
+    tag: String? = null
 ) {
     val openLabel = stringResource(R.string.cd_open_plant_details)
     val rowModifier = when {
@@ -78,25 +79,37 @@ fun PlantDueRow(
                 rounded = false,
                 modifier = Modifier.padding(start = if (checked != null) 8.dp else 0.dp).clearAndSetSemantics {}
             )
-            Column(modifier = Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
-                Text(
-                    text = plant.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                plant.room?.takeIf { it.isNotBlank() }?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    text = relativeDateText(dueDate.toStartOfDayMillis()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            PlantDueRowText(plant, dueDate, tag, Modifier.weight(1f).padding(start = 12.dp, end = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun PlantDueRowText(plant: Plant, dueDate: LocalDate, tag: String?, modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = plant.name,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        plant.room?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            text = relativeDateText(dueDate.toStartOfDayMillis()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        tag?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
