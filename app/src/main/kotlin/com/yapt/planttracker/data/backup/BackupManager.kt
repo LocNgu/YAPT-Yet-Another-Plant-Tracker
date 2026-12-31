@@ -31,7 +31,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-// Schema 27 (#1079, product ADR-0091): wateredBy added to BackupAwayPeriod — a sitter or nobody waters during
+// Schema 27 (#1079, product ADR-0094): wateredBy added to BackupAwayPeriod — a sitter or nobody waters during
 // the trip. Old backups deserialize it to SITTER, which is how every earlier trip behaved.
 // Schema 26 (#700, product ADR-0084): wateringAmplitudeOverride added to BackupPlant — the per-plant
 // seasonal strength (SeasonalAmplitude name). Null (every older backup) means follow the global setting.

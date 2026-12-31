@@ -19,7 +19,7 @@ import java.time.ZoneId
 import java.util.TimeZone
 
 /**
- * The plan for a trip nobody waters (#1079, product ADR-0091). `L` is the last day at home and
+ * The plan for a trip nobody waters (#1079, product ADR-0094). `L` is the last day at home and
  * `E = L + tripDays` the trip's last day.
  */
 class NobodyTripPlanTest {

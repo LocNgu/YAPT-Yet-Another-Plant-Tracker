@@ -403,7 +403,7 @@ abstract class PlantDatabase : RoomDatabase() {
             }
         }
 
-        // #1079 (product ADR-0091): who waters during a trip. Existing trips were all planned around a sitter.
+        // #1079 (product ADR-0094): who waters during a trip. Existing trips were all planned around a sitter.
         @Suppress("MagicNumber")
         val MIGRATION_23_24 = object : Migration(23, 24) {
             override fun migrate(db: SupportSQLiteDatabase) {

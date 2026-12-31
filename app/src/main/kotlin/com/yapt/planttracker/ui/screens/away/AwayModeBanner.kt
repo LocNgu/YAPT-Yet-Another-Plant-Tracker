@@ -154,7 +154,7 @@ private fun AwayTripBanner(
     }
 }
 
-/** A trip nobody waters gets its plan instead of the sitter actions (product ADR-0091). */
+/** A trip nobody waters gets its plan instead of the sitter actions (product ADR-0094). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AwayTripBannerActions(

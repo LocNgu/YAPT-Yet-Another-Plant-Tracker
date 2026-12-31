@@ -68,7 +68,7 @@ gallery-owned source image.
 | v24 | `BackupPlant.propagatedFromId: Long?` (plant-family parent link); PROPAGATE logs round-trip as plain `careType` strings | `null` = no recorded parent (#960, product ADR-0073) |
 | v25 | `BackupPlant.wateringDueDateOverrideMadeAt: Long?` (when the active reschedule was made) | `null` = made on an earlier day (#1019, product ADR-0083) |
 | v26 | `BackupPlant.wateringAmplitudeOverride: String?` (per-plant seasonal strength, a `SeasonalAmplitude` name) | `null` = follow the global setting (#700, product ADR-0084) |
-| v27 | `BackupAwayPeriod.wateredBy: String` (#1079, product ADR-0091) | `"SITTER"` |
+| v27 | `BackupAwayPeriod.wateredBy: String` (#1079, product ADR-0094) | `"SITTER"` |
 
 **Removing a field needs no version bump** (#442): `BackupCareLog.amount` was dropped, the version stays at v24, and `BackupCareLogAmountRemovalTest` pins that an older backup carrying `amount` still deserializes (`ignoreUnknownKeys = true`). Older apps reading a newer backup see the field default to `null`. Only additions get a row above.
 

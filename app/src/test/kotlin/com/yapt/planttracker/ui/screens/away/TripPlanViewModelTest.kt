@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 
-/** The trip plan for a trip nobody waters (#1079, product ADR-0091). */
+/** The trip plan for a trip nobody waters (#1079, product ADR-0094). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class TripPlanViewModelTest {

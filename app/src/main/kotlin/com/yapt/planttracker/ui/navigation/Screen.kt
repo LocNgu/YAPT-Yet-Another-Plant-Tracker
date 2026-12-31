@@ -51,7 +51,7 @@ sealed class Screen(val route: String) {
 
     object BeforeYouLeave : Screen("before_you_leave")
 
-    /** The plan for a trip nobody waters (product ADR-0091). */
+    /** The plan for a trip nobody waters (product ADR-0094). */
     object TripPlan : Screen("trip_plan")
 
     object PlanSitterVisit : Screen("plan_sitter_visit?day={day}") {

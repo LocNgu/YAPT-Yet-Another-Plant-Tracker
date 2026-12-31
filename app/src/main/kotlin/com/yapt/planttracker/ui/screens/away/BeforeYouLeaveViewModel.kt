@@ -154,7 +154,7 @@ class BeforeYouLeaveViewModel(
     ): BeforeYouLeaveUiState {
         val status = awayTripStatus(inputs.trips, inputs.today)
         val trip = (status as? AwayTripStatus.Upcoming)?.trip
-        // A trip nobody waters has its own plan (product ADR-0091); this screen speaks of the sitter.
+        // A trip nobody waters has its own plan (product ADR-0094); this screen speaks of the sitter.
         if (trip == null || trip.wateredBy == WateredBy.NOBODY || !status.canOpenBeforeYouLeave(inputs.today)) {
             return BeforeYouLeaveUiState.NotAvailable
         }

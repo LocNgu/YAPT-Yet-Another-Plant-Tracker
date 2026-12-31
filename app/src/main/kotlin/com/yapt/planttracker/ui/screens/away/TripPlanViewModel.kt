@@ -75,7 +75,7 @@ sealed interface TripPlanUiState {
 }
 
 /**
- * The plan for a trip nobody waters (product ADR-0091), from [NobodyTripPlanner]. Only the last day at home can
+ * The plan for a trip nobody waters (product ADR-0094), from [NobodyTripPlanner]. Only the last day at home can
  * log anything, in one tap through [QuickLogUseCase.bulkLog].
  */
 @Suppress("LongParameterList")

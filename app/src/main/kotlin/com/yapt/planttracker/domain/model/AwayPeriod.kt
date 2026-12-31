@@ -2,7 +2,7 @@ package com.yapt.planttracker.domain.model
 
 import java.time.LocalDate
 
-/** Who waters during a trip. Only [SITTER] trips have visits and a rhythm (product ADR-0091). */
+/** Who waters during a trip. Only [SITTER] trips have visits and a rhythm (product ADR-0094). */
 enum class WateredBy { SITTER, NOBODY }
 
 /**

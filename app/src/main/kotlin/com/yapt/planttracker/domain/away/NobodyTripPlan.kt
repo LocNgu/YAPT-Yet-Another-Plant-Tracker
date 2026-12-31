@@ -12,7 +12,7 @@ import com.yapt.planttracker.util.toLocalDate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** A new trip starts with the choice of the trip created last, else nobody (product ADR-0091). */
+/** A new trip starts with the choice of the trip created last, else nobody (product ADR-0094). */
 fun defaultWateredBy(trips: List<AwayPeriod>): WateredBy =
     trips.maxWithOrNull(compareBy({ it.createdAt }, { it.id }))?.wateredBy ?: WateredBy.NOBODY
 
@@ -70,7 +70,7 @@ data class NobodyTripPlan(
 private val dueOrder = compareBy<NobodyTripPlant>({ it.dueDate }, { it.plant.name.lowercase() }, { it.plant.id })
 
 /**
- * The plan for a trip nobody waters (product ADR-0091). Pure. Due dates come from [SitterDueDates] and
+ * The plan for a trip nobody waters (product ADR-0094). Pure. Due dates come from [SitterDueDates] and
  * [VisitProjector], the hold list from [TripWateringShifts] and the thresholds from the sitter flow's own rules.
  * Until the trip starts, everything is evaluated as of the last day at home.
  */

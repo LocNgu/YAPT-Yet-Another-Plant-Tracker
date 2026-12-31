@@ -553,7 +553,7 @@ class AwayModeViewModelTest {
         return AwayModeViewModel.Factory(mockk<Application>(relaxed = true), repository, dataStore)
     }
 
-    // --- who waters (#1079, product ADR-0091) ---
+    // --- who waters (#1079, product ADR-0094) ---
 
     private suspend fun addSitterTrip(first: LocalDate, last: LocalDate, every: Int? = 7): AwayPeriod {
         val trip = AwayPeriod(firstDay = first, lastDay = last, visitEveryDays = every, createdAt = 1L)
