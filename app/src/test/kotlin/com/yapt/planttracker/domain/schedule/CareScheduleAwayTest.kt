@@ -136,7 +136,18 @@ class CareScheduleAwayTest {
         assertFalse(base.skipsWateringReasonPrompt)
         assertTrue(base.copy(isWateringOnSchedule = true).skipsWateringReasonPrompt)
         assertTrue(base.copy(isWateringGapDormancySpanning = true).skipsWateringReasonPrompt)
-        assertTrue(base.copy(isWateringGapAwaySpanning = true).skipsWateringReasonPrompt)
+        assertFalse(base.copy(isWateringGapAwaySpanning = true).skipsWateringReasonPrompt)
+        assertTrue(
+            base.copy(isWateringGapAwaySpanning = true, isWateringGapLong = true).skipsWateringReasonPrompt
+        )
+    }
+
+    @Test
+    fun `an early gap that crosses the trip asks for the reason`() {
+        val status = status(lastWatered = LocalDate.of(2026, 7, 14), today = LocalDate.of(2026, 7, 17))
+
+        assertTrue(status.isWateringGapAwaySpanning)
+        assertFalse(status.skipsWateringReasonPrompt)
     }
 
     // ---- bootstrapBaseInterval's gap-exclusion predicate ----

@@ -40,9 +40,20 @@ internal fun Context.awayValidationText(validation: AwayPeriodValidation, today:
     }
 
 internal fun Context.awayEventText(event: AwayModeEvent, today: LocalDate): String = when (event) {
-    is AwayModeEvent.VisitsRemoved ->
-        resources.getQuantityString(R.plurals.away_visits_removed, event.count, event.count)
+    is AwayModeEvent.VisitsRemoved -> visitsRemovedText(event)
     is AwayModeEvent.Rejected -> awayValidationText(event.validation, today)
+}
+
+private fun Context.visitsRemovedText(event: AwayModeEvent.VisitsRemoved): String {
+    val outside = event.count.takeIf { it > 0 }
+        ?.let { resources.getQuantityString(R.plurals.away_visits_removed, it, it) }
+    val planned = event.plannedCount.takeIf { it > 0 }
+        ?.let { resources.getQuantityString(R.plurals.away_planned_visits_removed, it, it) }
+    return if (outside != null && planned != null) {
+        getString(R.string.away_visits_removed_both, outside, planned)
+    } else {
+        outside ?: planned.orEmpty()
+    }
 }
 
 /** Turns the ViewModel's one-shot events into the host screen's snackbar messages. */

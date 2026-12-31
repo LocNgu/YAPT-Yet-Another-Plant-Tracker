@@ -4,6 +4,7 @@ import com.yapt.planttracker.data.entity.AwayPeriodEntity
 import com.yapt.planttracker.data.entity.SitterVisitEntity
 import com.yapt.planttracker.data.entity.SitterVisitPlantEntity
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import java.time.LocalDate
 
 internal class RestoredAwayData(
@@ -26,6 +27,7 @@ internal fun buildBackupAwayPeriods(
             lastDay = LocalDate.ofEpochDay(period.lastDay).toString(),
             visitEveryDays = period.visitEveryDays,
             createdAt = period.createdAt,
+            wateredBy = period.wateredBy,
             visits = visitsByPeriod[period.id].orEmpty().map { visit ->
                 BackupSitterVisit(
                     id = visit.id,
@@ -62,7 +64,9 @@ internal fun List<BackupAwayPeriod>.toRestoredAwayData(restoredPlantIds: Set<Lon
             firstDay = firstDay.toEpochDay(),
             lastDay = lastDay.toEpochDay(),
             visitEveryDays = backupPeriod.visitEveryDays,
-            createdAt = backupPeriod.createdAt
+            createdAt = backupPeriod.createdAt,
+            wateredBy = runCatching { WateredBy.valueOf(backupPeriod.wateredBy) }
+                .getOrDefault(WateredBy.SITTER).name
         )
         for (backupVisit in backupPeriod.visits) {
             val day = parseIsoDate(backupVisit.day)

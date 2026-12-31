@@ -20,6 +20,7 @@ import com.yapt.planttracker.domain.model.Plant
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.util.MainDispatcherRule
 import com.yapt.planttracker.worker.ReminderScheduler
 import io.mockk.Runs
@@ -29,11 +30,14 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -547,5 +551,118 @@ class AwayModeViewModelTest {
             every { data } returns flowOf(preferencesOf(SettingsKeys.NOTIFICATIONS_ENABLED to notificationsEnabled))
         }
         return AwayModeViewModel.Factory(mockk<Application>(relaxed = true), repository, dataStore)
+    }
+
+    // --- who waters (#1079, product ADR-0094) ---
+
+    private suspend fun addSitterTrip(first: LocalDate, last: LocalDate, every: Int? = 7): AwayPeriod {
+        val trip = AwayPeriod(firstDay = first, lastDay = last, visitEveryDays = every, createdAt = 1L)
+        return trip.copy(id = repository.addPeriod(trip))
+    }
+
+    @Test
+    fun `the first trip defaults to nobody and a later one follows the last choice`() = runTest {
+        val vm = viewModel()
+
+        vm.saveTrip(today.plusDays(10), today.plusDays(12), null).join()
+        assertEquals(WateredBy.NOBODY, repository.getAll().single().wateredBy)
+
+        repository.deletePeriod(repository.getAll().single())
+        vm.saveTrip(today.plusDays(10), today.plusDays(12), null, WateredBy.SITTER).join()
+        assertEquals(WateredBy.SITTER, repository.getAll().single().wateredBy)
+    }
+
+    @Test
+    fun `switching to nobody removes only planned visits from today on and says how many`() = runTest {
+        val trip = addSitterTrip(today.minusDays(3), today.plusDays(5))
+        val past = addVisit(trip.id, today.minusDays(1))
+        addVisit(trip.id, today)
+        addVisit(trip.id, today.plusDays(2))
+        val confirmed = repository.addVisit(
+            SitterVisit(awayPeriodId = trip.id, day = today.plusDays(1), state = SitterVisitState.CONFIRMED)
+        )
+        val vm = viewModel()
+        val events = mutableListOf<AwayModeEvent>()
+        collectEvents(vm, events)
+
+        vm.saveTrip(trip.firstDay, trip.lastDay, trip.id, WateredBy.NOBODY).join()
+
+        val stored = repository.getAllWithVisits().single()
+        assertEquals(WateredBy.NOBODY, stored.period.wateredBy)
+        assertEquals(7, stored.period.visitEveryDays)
+        assertEquals(listOf(past, confirmed), stored.visits.map { it.id })
+        assertEquals(listOf<AwayModeEvent>(AwayModeEvent.VisitsRemoved(count = 0, plannedCount = 2)), events)
+    }
+
+    @Test
+    fun `dates and choice changed together report both counts in one message`() = runTest {
+        val trip = addSitterTrip(today, today.plusDays(9))
+        addVisit(trip.id, today.plusDays(2))
+        addVisit(trip.id, today.plusDays(8))
+        val vm = viewModel()
+        val events = mutableListOf<AwayModeEvent>()
+        collectEvents(vm, events)
+
+        vm.saveTrip(today, today.plusDays(5), trip.id, WateredBy.NOBODY).join()
+
+        assertTrue(repository.getAllWithVisits().single().visits.isEmpty())
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(
+            listOf("Removed 1 sitter visit that fell outside your trip. Removed 1 planned sitter visit"),
+            events.map { context.awayEventText(it, today) }
+        )
+    }
+
+    @Test
+    fun `switching back to a sitter keeps the saved rhythm`() = runTest {
+        val trip = addSitterTrip(today.plusDays(3), today.plusDays(9))
+        val vm = viewModel()
+
+        vm.saveTrip(trip.firstDay, trip.lastDay, trip.id, WateredBy.NOBODY).join()
+        vm.saveTrip(trip.firstDay, trip.lastDay, trip.id, WateredBy.SITTER).join()
+
+        val stored = repository.getAll().single()
+        assertEquals(WateredBy.SITTER, stored.wateredBy)
+        assertEquals(7, stored.visitEveryDays)
+    }
+
+    private suspend fun TestScope.rhythmStepsAfterSave(
+        trip: AwayPeriod?,
+        wateredBy: WateredBy
+    ): Int {
+        var opened = 0
+        val scope = CoroutineScope(Job() + mainDispatcherRule.testDispatcher)
+        val state = AwayModeUiState(today, listOfNotNull(trip))
+        val first = trip?.firstDay ?: today.plusDays(10)
+        val last = trip?.lastDay ?: today.plusDays(12)
+
+        awayModeActions(state, viewModel(), scope) { opened++ }.onSave(first, last, trip?.id, wateredBy)
+        scope.coroutineContext.job.children.forEach { it.join() }
+        return opened
+    }
+
+    @Test
+    fun `saving a new sitter trip goes on to the rhythm step`() = runTest {
+        assertEquals(1, rhythmStepsAfterSave(null, WateredBy.SITTER))
+    }
+
+    @Test
+    fun `saving a new trip nobody waters stays put`() = runTest {
+        assertEquals(0, rhythmStepsAfterSave(null, WateredBy.NOBODY))
+    }
+
+    @Test
+    fun `switching back to a sitter without a rhythm goes on to the rhythm step`() = runTest {
+        val trip = addSitterTrip(today.plusDays(3), today.plusDays(9), every = null)
+        repository.updatePeriod(trip.copy(wateredBy = WateredBy.NOBODY))
+
+        assertEquals(1, rhythmStepsAfterSave(trip.copy(wateredBy = WateredBy.NOBODY), WateredBy.SITTER))
+    }
+
+    @Test
+    fun `a plain edit of a sitter trip stays put`() = runTest {
+        val trip = addSitterTrip(today.plusDays(3), today.plusDays(9), every = null)
+
+        assertEquals(0, rhythmStepsAfterSave(trip, WateredBy.SITTER))
     }
 }

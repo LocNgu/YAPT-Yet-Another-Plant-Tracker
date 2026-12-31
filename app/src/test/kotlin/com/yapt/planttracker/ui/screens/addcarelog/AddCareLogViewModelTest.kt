@@ -2,8 +2,10 @@ package com.yapt.planttracker.ui.screens.addcarelog
 
 import app.cash.turbine.test
 import com.yapt.planttracker.R
+import com.yapt.planttracker.data.repository.AwayPeriodRepository
 import com.yapt.planttracker.data.repository.CareLogRepository
 import com.yapt.planttracker.data.repository.PlantRepository
+import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.CareLog
 import com.yapt.planttracker.domain.model.CareType
 import com.yapt.planttracker.domain.model.FertilizerType
@@ -16,6 +18,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import io.mockk.slot
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -28,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -166,6 +170,82 @@ class AddCareLogViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         return event!!
+    }
+
+    // ---- the away rule on edit (product ADR-0093) ----
+
+    private fun editOverTrip(
+        storedDay: Int,
+        stored: WateringFeedback?,
+        edit: AddCareLogViewModel.() -> Unit
+    ): CareLog {
+        val previous = localDateUtcMillis(2026, 6, 1)
+        val existing = CareLog(
+            id = 99L,
+            plantId = 1L,
+            careType = CareType.WATER,
+            loggedAt = localDateUtcMillis(2026, 6, storedDay),
+            wateringFeedback = stored
+        )
+        val awayRepo: AwayPeriodRepository = mockk {
+            coEvery { getAll() } returns listOf(
+                AwayPeriod(id = 1L, firstDay = LocalDate.of(2026, 6, 4), lastDay = LocalDate.of(2026, 6, 7))
+            )
+        }
+        val saved = slot<CareLog>()
+        coEvery { careLogRepo.getLogById(99L) } returns existing
+        // The interval has since shortened to 10 days, so a 12-day gap now reads as long.
+        every { plantRepo.getPlantById(1L) } returns flowOf(plant(wateringIntervalDays = 10))
+        coEvery { careLogRepo.addLog(capture(saved)) } returns 99L
+        coEvery { careLogRepo.getLastWateringBefore(1L, any(), 99L) } returns
+            CareLog(plantId = 1L, careType = CareType.WATER, loggedAt = previous)
+        runTest(mainDispatcherRule.testDispatcher) {
+            val vm = AddCareLogViewModel(careLogRepo, plantRepo, 1L, 99L, awayPeriodRepository = awayRepo)
+            advanceUntilIdle()
+            vm.edit()
+            vm.saveLog()
+            advanceUntilIdle()
+        }
+        return saved.captured
+    }
+
+    @Test
+    fun `re-saving an accepted answer keeps it though the interval has shortened since`() {
+        val saved = editOverTrip(storedDay = 13, stored = WateringFeedback.TOO_LATE) { notes = "wilting" }
+
+        assertEquals(WateringFeedback.TOO_LATE, saved.wateringFeedback)
+    }
+
+    @Test
+    fun `moving the log to a late date strips the answer`() {
+        val saved = editOverTrip(storedDay = 13, stored = WateringFeedback.TOO_LATE) {
+            loggedAt = localDateUtcMillis(2026, 6, 20)
+        }
+
+        assertNull(saved.wateringFeedback)
+    }
+
+    @Test
+    fun `moving the log to another early date keeps the answer`() {
+        val saved = editOverTrip(storedDay = 13, stored = WateringFeedback.TOO_LATE) {
+            loggedAt = localDateUtcMillis(2026, 6, 9)
+        }
+
+        assertEquals(WateringFeedback.TOO_LATE, saved.wateringFeedback)
+    }
+
+    @Test
+    fun `a newly ticked answer on a late gap is stripped`() {
+        val saved = editOverTrip(storedDay = 13, stored = null) { selectedFeedback = WateringFeedback.TOO_LATE }
+
+        assertNull(saved.wateringFeedback)
+    }
+
+    @Test
+    fun `a newly ticked answer on an early gap is saved`() {
+        val saved = editOverTrip(storedDay = 9, stored = null) { selectedFeedback = WateringFeedback.TOO_LATE }
+
+        assertEquals(WateringFeedback.TOO_LATE, saved.wateringFeedback)
     }
 
     @Test

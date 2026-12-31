@@ -19,6 +19,7 @@ import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.CareLog
 import com.yapt.planttracker.domain.model.CareType
 import com.yapt.planttracker.domain.model.Plant
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.domain.schedule.Hemisphere
 import com.yapt.planttracker.domain.schedule.SeasonalWatering
 import com.yapt.planttracker.domain.schedule.seasonalAmplitudeFlow
@@ -153,7 +154,10 @@ class BeforeYouLeaveViewModel(
     ): BeforeYouLeaveUiState {
         val status = awayTripStatus(inputs.trips, inputs.today)
         val trip = (status as? AwayTripStatus.Upcoming)?.trip
-        if (trip == null || !status.canOpenBeforeYouLeave(inputs.today)) return BeforeYouLeaveUiState.NotAvailable
+        // A trip nobody waters has its own plan (product ADR-0094); this screen speaks of the sitter.
+        if (trip == null || trip.wateredBy == WateredBy.NOBODY || !status.canOpenBeforeYouLeave(inputs.today)) {
+            return BeforeYouLeaveUiState.NotAvailable
+        }
         val input = BeforeYouLeaveInput(
             plants = inputs.plants,
             careLogs = inputs.logs,
