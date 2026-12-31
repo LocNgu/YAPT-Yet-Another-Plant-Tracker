@@ -344,13 +344,13 @@
     </plurals>
     <!-- Pin interval (#569): per-plant opt-out from the seasonal curve -->
     <!-- Per-plant seasonal strength (#700): App default / Custom / Pin -->
-    <string name="watering_strength_label">Saisonale Stärke</string>
+    <string name="watering_strength_label">Saisonale Anpassung</string>
     <string name="watering_strength_mode_default">App-Standard</string>
     <string name="watering_strength_mode_custom">Eigene</string>
     <string name="watering_strength_mode_pin">Fixiert</string>
-    <string name="watering_strength_subtitle_default">Folgt der saisonalen Stärke aus den Einstellungen</string>
-    <string name="watering_strength_subtitle_custom">Das Gießintervall dieser Pflanze schwankt mit einer eigenen Stärke</string>
-    <string name="watering_strength_custom_options_label">Eigene Stärke</string>
+    <string name="watering_strength_subtitle_default">Folgt der saisonalen Anpassung aus den Einstellungen</string>
+    <string name="watering_strength_subtitle_custom">Diese Pflanze hat ihre eigene saisonale Anpassung</string>
+    <string name="watering_strength_custom_options_label">Eigene Anpassung</string>
     <string name="pin_interval_subtitle">Gießintervall dieser Pflanze fest halten und die saisonale Kurve ignorieren</string>
     <string name="dormancy_window_label">Ruhephase</string>
     <string name="dormancy_window_subtitle">In diesen Monaten einen Gießplan für die Ruhephase verwenden</string>
@@ -846,7 +846,7 @@
         <item quantity="one">Ruhephase %1$s–%2$s, jede Woche gegossen</item>
         <item quantity="other">Ruhephase %1$s–%2$s, alle %3$d Wochen gegossen</item>
     </plurals>
-    <string name="watering_more_options_summary_custom_strength">Eigene Stärke</string>
+    <string name="watering_more_options_summary_custom_strength">Eigene Anpassung</string>
     <string name="watering_more_options_summary_pinned">Intervall fixiert</string>
     <string name="cd_watering_confidence_level">Genauigkeit: %1$s</string>
     <string name="watering_explanation_recent_adjustments">Letzte Anpassungen</string>
@@ -1125,13 +1125,13 @@
     <string name="add_plant_intro_photo">Mit einem Foto erkennst du deine Pflanze in der Liste sofort, und es wird ihr Titelbild. Spätere Fotos zeigen, wie sie wächst. Du kannst das überspringen und jederzeit eins hinzufügen.</string>
     <string name="add_plant_intro_care">Wähle, welche Erinnerungen du möchtest. Gießen und Düngen sind die üblichen. Alles hier ist optional und lässt sich später unter „Pflanze bearbeiten“ ändern.</string>
     <string name="add_plant_intro_review">Prüfe, was angelegt wird. Tippe neben einer Zeile auf „Ändern“, um sie zu bearbeiten.</string>
-    <string name="info_strength_cd">Über die saisonale Stärke</string>
+    <string name="info_strength_cd">Über die saisonale Anpassung</string>
     <string name="info_fertilizing_seasons_cd">Über die Düngezeiten</string>
     <string name="info_fertilizing_seasons_text">Düngeerinnerungen kommen nur in den Jahreszeiten, die du auswählst. Die meisten Zimmerpflanzen wachsen im Frühling und Sommer und brauchen im Herbst und Winter wenig oder keinen Dünger. Eine Erinnerung, die in eine Pause fiele, wartet bis zur nächsten aktiven Jahreszeit.</string>
     <string name="info_dormancy_cd">Über das Ruhephasen-Zeitfenster</string>
     <string name="info_repotting_cd">Über die Umtopf-Erinnerung</string>
     <string name="info_repotting_seasons_cd">Über „Umtopfen bevorzugt im“</string>
-    <string name="info_strength_text">Pflanzen trinken im Winter weniger und im Sommer mehr. Hier stellst du ein, wie stark sich das Gießintervall dieser Pflanze übers Jahr ändert. „App-Standard“ übernimmt den Wert aus den Einstellungen, mit „Eigene“ wählst du eine Stärke nur für diese Pflanze. „Fixiert“ lässt das Intervall das ganze Jahr genau so, wie du es eingestellt hast – gut für Pflanzen, deren Bedarf sich kaum ändert.</string>
+    <string name="info_strength_text">Pflanzen trinken im Winter weniger und im Sommer mehr. Hier stellst du ein, wie stark sich das Gießintervall dieser Pflanze übers Jahr ändert. „App-Standard“ übernimmt die Anpassung aus den Einstellungen, mit „Eigene“ stellst du sie nur für diese Pflanze ein. „Fixiert“ lässt das Intervall das ganze Jahr genau so, wie du es eingestellt hast – gut für Pflanzen, deren Bedarf sich kaum ändert.</string>
     <string name="info_dormancy_text">Manche Pflanzen, etwa viele Kakteen und Sukkulenten, ruhen einige Monate und brauchen kaum Wasser. Wähle diese Monate, und Gießerinnerungen pausieren oder kommen seltener.</string>
     <string name="info_repotting_text">Erinnert dich nach so vielen Monaten ans Umtopfen, wie du auswählst. Gezählt wird ab dem letzten Umtopfen oder ab dem Tag, an dem du die Pflanze hinzugefügt hast. Die meisten Zimmerpflanzen brauchen das alle ein bis zwei Jahre.</string>
     <string name="info_repotting_seasons_text">Verschiebt die Umtopf-Erinnerung in die nächstgelegene Jahreszeit, die du auswählst, damit das Umtopfen zu einer guten Zeit stattfindet, etwa im Frühling.</string>
@@ -1151,7 +1151,7 @@
         <item quantity="other">Umtopfen: alle %d Monate</item>
     </plurals>
     <string name="add_plant_summary_dormancy">Ruhephase: %1$s–%2$s</string>
-    <string name="add_plant_summary_strength">Saisonale Stärke: %1$s</string>
+    <string name="add_plant_summary_strength">Saisonale Anpassung: %1$s</string>
     <string name="add_plant_summary_repotting_seasons">Umtopf-Jahreszeiten: %1$s</string>
     <string name="add_plant_more_options">Weitere Optionen</string>
     <string name="add_plant_more_options_expanded">Aufgeklappt</string>

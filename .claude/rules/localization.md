@@ -20,7 +20,7 @@ paths:
   Pflanzenfriedhof, Abwesenheitsmodus, Pflanzensitter, …). grep `values-de` before inventing a new one.
 - **Tone: casual and friendly**, like a friend who knows plants. Prefer "du" and a verb over passives and noun phrases
   ("Noch nicht gedüngt", not "Noch kein Düngen eingetragen"). No blame ("Warum später als geplant?", not "Warum so spät?").
-- **Seasonal strength is "Saisonale Stärke"**, never "Menge": it changes the interval, not how much water a plant gets.
+- **Seasonal strength is "Saisonale Anpassung"**, never "Stärke" or "Menge": it changes the interval, not how much water a plant gets.
 - **Never end a sentence with a date placeholder.** German short months end in a dot ("14. Nov."), so `bis %1$s.` renders
   "14. Nov..". Put the date mid-sentence or in brackets.
 
