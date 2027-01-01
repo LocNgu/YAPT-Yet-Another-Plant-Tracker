@@ -15,7 +15,8 @@ object WhatsNewContent {
         versionCode = 0,
         versionName = "Unreleased",
         added = listOf(
-            "A trip can now have nobody watering, with a plan for before you leave and when you're back"
+            "A trip can now have nobody watering, with a plan for before you leave and when you're back",
+            "Note a plant's light level and pot material and size, and update the pot after repotting"
         ),
         fixed = listOf("A plant that dries out early around a trip can now shorten its watering interval.")
     )

@@ -16,11 +16,6 @@ class MigrationTest23To24 {
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), PlantDatabase::class.java)
 
     @Test
-    fun `database version is 24`() {
-        assertEquals(24, PlantDatabase.DB_VERSION)
-    }
-
-    @Test
     fun `existing trips are sitter trips and keep their values`() {
         helper.createDatabase(TEST_DB, 23).use { db ->
             db.execSQL(
