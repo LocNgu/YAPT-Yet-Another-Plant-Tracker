@@ -15,7 +15,8 @@ object WhatsNewContent {
         versionCode = 0,
         versionName = "Unreleased",
         added = listOf(
-            "A trip can now have nobody watering, with a plan for before you leave and when you're back"
+            "A trip can now have nobody watering, with a plan for before you leave and when you're back",
+            "YAPT now speaks German: set your phone to German to use it"
         ),
         fixed = listOf("A plant that dries out early around a trip can now shorten its watering interval.")
     )
