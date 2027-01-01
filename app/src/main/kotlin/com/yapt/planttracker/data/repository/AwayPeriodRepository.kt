@@ -11,6 +11,7 @@ import com.yapt.planttracker.domain.model.AwayPeriodWithVisits
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -58,7 +59,8 @@ private fun AwayPeriodEntity.toDomain() = AwayPeriod(
     firstDay = LocalDate.ofEpochDay(firstDay),
     lastDay = LocalDate.ofEpochDay(lastDay),
     visitEveryDays = visitEveryDays,
-    createdAt = createdAt
+    createdAt = createdAt,
+    wateredBy = runCatching { WateredBy.valueOf(wateredBy) }.getOrDefault(WateredBy.SITTER)
 )
 
 private fun AwayPeriod.toEntity() = AwayPeriodEntity(
@@ -66,7 +68,8 @@ private fun AwayPeriod.toEntity() = AwayPeriodEntity(
     firstDay = firstDay.toEpochDay(),
     lastDay = lastDay.toEpochDay(),
     visitEveryDays = visitEveryDays,
-    createdAt = createdAt
+    createdAt = createdAt,
+    wateredBy = wateredBy.name
 )
 
 private fun SitterVisitWithPlants.toDomain() = SitterVisit(

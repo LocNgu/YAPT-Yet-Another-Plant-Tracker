@@ -22,12 +22,12 @@ class PlantFamilyBackupTest {
     )
 
     @Test
-    fun `schema version is 27`() {
-        assertEquals(27, CURRENT_SCHEMA_VERSION)
+    fun `schema version is 28`() {
+        assertEquals(28, CURRENT_SCHEMA_VERSION)
     }
 
     @Test
-    fun `growing conditions round-trip through the v27 json`() {
+    fun `growing conditions round-trip through the v28 json`() {
         val withConditions = root(null).let {
             it.copy(
                 plants = listOf(
@@ -45,9 +45,9 @@ class PlantFamilyBackupTest {
     }
 
     @Test
-    fun `a v26 backup without growing conditions imports them as null`() {
+    fun `a v27 backup without growing conditions imports them as null`() {
         val old = """
-            {"schemaVersion":26,"exportedAt":1700000000000,"appVersion":"1.0",
+            {"schemaVersion":27,"exportedAt":1700000000000,"appVersion":"1.0",
              "plants":[{"id":1,"name":"Aloe","createdAt":1,"updatedAt":1}],
              "careLogs":[],
              "settings":{"notificationsEnabled":true,"reminderHour":9,"reminderMinute":0}}

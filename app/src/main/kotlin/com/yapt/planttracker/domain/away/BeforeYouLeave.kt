@@ -79,7 +79,9 @@ object BeforeYouLeave {
         val visible = input.plants.filter { it.isVisible }
         val wateredToday = input.careLogs.plantsWateredOn(input.today)
         val active = visible.filter { it.id !in wateredToday }
-        val rescheduledToday = active.filter { it.isRescheduledOn(input) }.mapTo(HashSet()) { it.id }
+        val rescheduledToday = active
+            .filter { it.isRescheduledOn(input.today, input.careLogs, input.seasonalAmplitude, input.hemisphere) }
+            .mapTo(HashSet()) { it.id }
         val candidates = active.filter { it.id !in rescheduledToday }
         val due = SitterDueDates.wateringsDueBy(
             plants = candidates,
@@ -102,31 +104,6 @@ object BeforeYouLeave {
         )
     }
 
-    private fun Plant.isRescheduledOn(input: BeforeYouLeaveInput): Boolean {
-        val override = wateringDueDateOverride
-        val madeAt = wateringDueDateOverrideMadeAt
-        return override != null && madeAt != null && madeAt.toLocalDate() == input.today &&
-            overrideWinsOverSchedule(override, input)
-    }
-
-    private fun Plant.overrideWinsOverSchedule(override: Long, input: BeforeYouLeaveInput): Boolean {
-        val computedNextDueAt = CareSchedule.computeStatus(
-            plant = this,
-            lastWateredAt = input.careLogs.filter { it.plantId == id && it.careType == CareType.WATER }
-                .maxOfOrNull { it.loggedAt },
-            lastFertilizedAt = null,
-            totalLogs = 0,
-            now = input.today.toStartOfDayMillis(),
-            seasonalAmplitude = input.seasonalAmplitude,
-            hemisphere = input.hemisphere
-        ).computedNextWateringDueAt
-        return computedNextDueAt == null || override > computedNextDueAt
-    }
-
-    /** Ids of plants with a WATER log on [day] (local calendar day, technical ADR-0013). */
-    private fun List<CareLog>.plantsWateredOn(day: LocalDate): Set<Long> =
-        filter { it.careType == CareType.WATER && it.loggedAt.toLocalDate() == day }.mapTo(HashSet()) { it.plantId }
-
     private fun BeforeYouLeaveInput.toShiftInput(plants: List<Plant>) = TripShiftInput(
         plants = plants,
         careLogs = careLogs,
@@ -135,4 +112,31 @@ object BeforeYouLeave {
         seasonalAmplitude = seasonalAmplitude,
         hemisphere = hemisphere
     )
+}
+
+/** Ids of plants with a WATER log on [day] (local calendar day, technical ADR-0013). */
+internal fun List<CareLog>.plantsWateredOn(day: LocalDate): Set<Long> =
+    filter { it.careType == CareType.WATER && it.loggedAt.toLocalDate() == day }.mapTo(HashSet()) { it.plantId }
+
+/** Whether the plant's active reschedule was made on [day] (product ADR-0083). */
+internal fun Plant.isRescheduledOn(
+    day: LocalDate,
+    careLogs: List<CareLog>,
+    seasonalAmplitude: Double,
+    hemisphere: Hemisphere
+): Boolean {
+    val override = wateringDueDateOverride
+    val madeAt = wateringDueDateOverrideMadeAt
+    if (override == null || madeAt == null || madeAt.toLocalDate() != day) return false
+    val computedNextDueAt = CareSchedule.computeStatus(
+        plant = this,
+        lastWateredAt = careLogs.filter { it.plantId == id && it.careType == CareType.WATER }
+            .maxOfOrNull { it.loggedAt },
+        lastFertilizedAt = null,
+        totalLogs = 0,
+        now = day.toStartOfDayMillis(),
+        seasonalAmplitude = seasonalAmplitude,
+        hemisphere = hemisphere
+    ).computedNextWateringDueAt
+    return computedNextDueAt == null || override > computedNextDueAt
 }

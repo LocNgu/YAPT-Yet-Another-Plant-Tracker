@@ -18,6 +18,7 @@ import com.yapt.planttracker.R
 import com.yapt.planttracker.domain.model.CareType
 import com.yapt.planttracker.domain.model.LightLevel
 import com.yapt.planttracker.domain.model.PotMaterial
+import com.yapt.planttracker.domain.model.WateredBy
 import com.yapt.planttracker.domain.model.WateringAdjustmentTrigger
 import com.yapt.planttracker.domain.model.WateringFeedback
 import com.yapt.planttracker.domain.model.WateringReason
@@ -35,6 +36,12 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_mode_system
     ThemeMode.LIGHT -> R.string.theme_mode_light
     ThemeMode.DARK -> R.string.theme_mode_dark
+}
+
+@StringRes
+fun WateredBy.labelRes(): Int = when (this) {
+    WateredBy.SITTER -> R.string.away_watered_by_sitter
+    WateredBy.NOBODY -> R.string.away_watered_by_nobody
 }
 
 @StringRes

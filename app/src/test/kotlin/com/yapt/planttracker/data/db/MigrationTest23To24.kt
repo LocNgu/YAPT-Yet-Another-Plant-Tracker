@@ -16,35 +16,26 @@ class MigrationTest23To24 {
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), PlantDatabase::class.java)
 
     @Test
-    fun `database version is 24`() {
-        assertEquals(24, PlantDatabase.DB_VERSION)
-    }
-
-    @Test
-    fun `migration adds null growing-condition columns and keeps every existing row intact`() {
+    fun `existing trips are sitter trips and keep their values`() {
         helper.createDatabase(TEST_DB, 23).use { db ->
             db.execSQL(
-                "INSERT INTO plants (id, name, createdAt, updatedAt, useLiquidFertilizer, pinIntervalToBase, " +
-                    "wateringIntervalDays) VALUES (1, 'Fern', 1, 2, 0, 0, 9)"
+                "INSERT INTO away_periods (id, firstDay, lastDay, visitEveryDays, createdAt) " +
+                    "VALUES (1, 20000, 20010, 7, 5), (2, 20100, 20110, NULL, 6)"
             )
         }
 
         val db = helper.runMigrationsAndValidate(TEST_DB, 24, true, PlantDatabase.MIGRATION_23_24)
 
-        db.query("SELECT name, wateringIntervalDays, lightLevel, potMaterial, potDiameterCm FROM plants").use {
+        db.query("SELECT firstDay, lastDay, visitEveryDays, createdAt, wateredBy FROM away_periods ORDER BY id").use {
             assertTrue(it.moveToFirst())
-            assertEquals("Fern", it.getString(0))
-            assertEquals(9, it.getInt(1))
-            assertTrue("existing plants read as unset", it.isNull(2))
-            assertTrue(it.isNull(3))
-            assertTrue(it.isNull(4))
-        }
-        db.execSQL("UPDATE plants SET lightLevel = 'DIRECT', potMaterial = 'CERAMIC', potDiameterCm = 18 WHERE id = 1")
-        db.query("SELECT lightLevel, potMaterial, potDiameterCm FROM plants WHERE id = 1").use {
-            assertTrue(it.moveToFirst())
-            assertEquals("DIRECT", it.getString(0))
-            assertEquals("CERAMIC", it.getString(1))
-            assertEquals(18, it.getInt(2))
+            assertEquals(20000L, it.getLong(0))
+            assertEquals(20010L, it.getLong(1))
+            assertEquals(7, it.getInt(2))
+            assertEquals(5L, it.getLong(3))
+            assertEquals("SITTER", it.getString(4))
+            assertTrue(it.moveToNext())
+            assertTrue(it.isNull(2))
+            assertEquals("SITTER", it.getString(4))
         }
         db.close()
     }

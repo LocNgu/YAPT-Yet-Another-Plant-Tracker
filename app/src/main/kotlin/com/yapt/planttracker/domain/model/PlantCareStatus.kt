@@ -1,5 +1,6 @@
 package com.yapt.planttracker.domain.model
 
+import com.yapt.planttracker.domain.away.AwayPeriods
 import com.yapt.planttracker.domain.schedule.FertilizingSeason
 
 data class PlantCareStatus(
@@ -98,9 +99,9 @@ data class PlantCareStatus(
     /**
      * Whether the gap since [lastWateredAt] overlaps an away trip (Away mode, #897, product ADR-0065),
      * via [com.yapt.planttracker.domain.away.AwayPeriods.spansAway]. The sibling of
-     * [isWateringGapDormancySpanning]: such a watering is excluded from learning, so asking why it was
-     * early or late is incoherent. `false` with no prior watering, and `false` for every caller that
-     * passes no away periods. Gates read [skipsWateringReasonPrompt], never this flag alone.
+     * [isWateringGapDormancySpanning], but not enough on its own to exclude the gap: an early watering
+     * can still count (product ADR-0093). `false` with no prior watering, and `false` for every caller
+     * that passes no away periods. Gates read [skipsWateringReasonPrompt], never this flag alone.
      */
     val isWateringGapAwaySpanning: Boolean = false,
     /** Which watering schedule is active at status-computation time (#785, product ADR-0046). */
@@ -134,11 +135,15 @@ data class PlantCareStatus(
     /**
      * The one reason-prompt gate for a quick WATER on Plant List and Calendar (product ADR-0030): no
      * "why now?" question when the watering agrees with the schedule, or when its gap is excluded from
-     * learning anyway (dormancy, product ADR-0044; away, product ADR-0065). Derived here so no surface
-     * can miss a clause when another exclusion is added.
+     * learning whatever the answer (dormancy, product ADR-0044; a long gap over a trip, product
+     * ADR-0093). Derived here so no surface can miss a clause when another exclusion is added.
      */
     val skipsWateringReasonPrompt: Boolean
-        get() = isWateringOnSchedule || isWateringGapDormancySpanning || isWateringGapAwaySpanning
+        get() = isWateringOnSchedule || isWateringGapDormancySpanning || AwayPeriods.excludesGap(
+            spansTrip = isWateringGapAwaySpanning,
+            gapRanLong = isWateringGapLong,
+            feedback = WateringFeedback.TOO_LATE
+        )
 }
 
 enum class WateringScheduleMode { NORMAL, DORMANT_CADENCE, DORMANT_SUSPENDED }

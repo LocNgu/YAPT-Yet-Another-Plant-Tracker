@@ -3,6 +3,7 @@ package com.yapt.planttracker.ui.screens.plantdetail
 import com.yapt.planttracker.domain.away.AwayPeriods
 import com.yapt.planttracker.domain.model.AwayPeriod
 import com.yapt.planttracker.domain.model.Plant
+import com.yapt.planttracker.domain.model.WateringFeedback
 import com.yapt.planttracker.domain.model.WateringReason
 import com.yapt.planttracker.domain.schedule.CareSchedule
 import com.yapt.planttracker.domain.schedule.DormancyWindow
@@ -59,22 +60,22 @@ internal sealed interface WateringGateResult {
 /**
  * Whether the "Soil was already too dry" option is offered for [chosenDate] (#838, product ADR-0067):
  * on schedule or early, never late (product ADR-0033 — a late gap never shortens the interval) and
- * never when the gap spans dormancy or an Away trip (the observation is excluded anyway). The option
- * follows the picked date live, so this is re-evaluated every time the date changes.
+ * never when the gap spans dormancy (the observation is excluded anyway). An Away trip doesn't hide it,
+ * since a tick on a gap that isn't long counts (product ADR-0093). The option follows the picked date
+ * live, so this is re-evaluated every time the date changes.
  */
 internal fun isSoilTooDryOptionVisible(
     inputs: WateringGateInputs,
     previousWateringAt: Long?,
     chosenDate: Long
 ): Boolean = !isChosenDateGapLong(inputs.plant, previousWateringAt, chosenDate, inputs.seasonalAmplitude) &&
-    !isChosenDateDormancySpanning(inputs.plant, previousWateringAt, chosenDate) &&
-    !isChosenDateAwaySpanning(inputs.awayPeriods, previousWateringAt, chosenDate)
+    !isChosenDateDormancySpanning(inputs.plant, previousWateringAt, chosenDate)
 
 /**
  * The #586 fast path (product ADR-0030) plus #838's optional "Soil was already too dry" tick (product
  * ADR-0067): a ticked option that is visible for [loggedAt] logs [WateringReason.PLANT_NEEDED_IT]
- * straight away (skipping "Why now?" when early); an unticked on-schedule, dormancy- or away-spanning
- * watering logs with no reason; everything else asks. A tick on a date where the option is hidden is
+ * straight away (skipping "Why now?" when early); an unticked on-schedule or dormancy-spanning watering,
+ * or a long one that spans a trip, logs with no reason; everything else asks. A tick on a date where the option is hidden is
  * ignored, so moving the date after ticking can never apply a stale answer.
  */
 internal fun evaluateWateringGate(
@@ -87,10 +88,18 @@ internal fun evaluateWateringGate(
         WateringGateResult.Log(WateringReason.PLANT_NEEDED_IT)
     isChosenDateOnSchedule(inputs.plant, previousWateringAt, loggedAt, inputs.seasonalAmplitude) ||
         isChosenDateDormancySpanning(inputs.plant, previousWateringAt, loggedAt) ||
-        isChosenDateAwaySpanning(inputs.awayPeriods, previousWateringAt, loggedAt) ->
+        isChosenDateAwayExcluded(inputs, previousWateringAt, loggedAt) ->
         WateringGateResult.Log(null)
     else -> WateringGateResult.AskReason
 }
+
+/** Whether no answer could make the picked date's gap count because of a trip (product ADR-0093). */
+private fun isChosenDateAwayExcluded(inputs: WateringGateInputs, lastWateredAt: Long?, chosenDate: Long): Boolean =
+    AwayPeriods.excludesGap(
+        spansTrip = isChosenDateAwaySpanning(inputs.awayPeriods, lastWateredAt, chosenDate),
+        gapRanLong = isChosenDateGapLong(inputs.plant, lastWateredAt, chosenDate, inputs.seasonalAmplitude),
+        feedback = WateringFeedback.TOO_LATE
+    )
 
 /**
  * The #586 fast path (product ADR-0030): a watering on-schedule *for [loggedAt]* is logged straight
@@ -110,8 +119,8 @@ internal fun evaluateWateringGate(
  *
  * [isChosenDateDormancySpanning] is a second, independent reason to skip the prompt (#699/#761,
  * product ADR-0044) — a gap that overlaps the plant's dormancy window asks an incoherent question of
- * a plant that was asleep. [isChosenDateAwaySpanning] is a third (Away mode, #897, product ADR-0065):
- * a gap that overlaps a trip is excluded from learning, including for a backdated picked date.
+ * a plant that was asleep. A long gap that overlaps a trip is a third (Away mode, product ADR-0065 and
+ * ADR-0093): it is excluded from learning whatever the answer, including for a backdated picked date.
  */
 internal fun requestWater(
     context: QuickWaterGateContext,
@@ -174,15 +183,7 @@ internal fun isChosenDateGapLong(
     lastWateredAt: Long?,
     chosenDate: Long,
     seasonalAmplitude: Double
-): Boolean {
-    val effectiveIntervalDays = CareSchedule.effectiveWateringIntervalDaysForDisplay(
-        plant = plant,
-        nowDate = chosenDate.toLocalDate(),
-        seasonalAmplitude = seasonalAmplitude,
-        hemisphere = SeasonalWatering.currentHemisphere()
-    )
-    return CareSchedule.isWateringGapLongAt(lastWateredAt, effectiveIntervalDays, chosenDate)
-}
+): Boolean = CareSchedule.isWateringGapLongFor(plant, lastWateredAt, chosenDate, seasonalAmplitude)
 
 /**
  * Whether the gap [lastWateredAt]→[chosenDate] overlaps [plant]'s dormancy window (#699/#761, product
@@ -198,9 +199,9 @@ internal fun isChosenDateDormancySpanning(plant: Plant, lastWateredAt: Long?, ch
 
 /**
  * Whether the gap [lastWateredAt]→[chosenDate] overlaps an away trip (Away mode, #897, product
- * ADR-0065) — the third independent reason to skip [WateringReasonBottomSheet], and the only one that
- * reads [AwayPeriods.spansAway], the same predicate the observation itself uses, so the gate and the
- * learning exclusion can't disagree. `false` with no predecessor, matching its siblings.
+ * ADR-0065). Overlap alone doesn't skip [WateringReasonBottomSheet]: [evaluateWateringGate] combines
+ * it with the gap length through [AwayPeriods.excludesGap]. `false` with no predecessor, matching its
+ * siblings.
  */
 internal fun isChosenDateAwaySpanning(
     awayPeriods: List<AwayPeriod>,

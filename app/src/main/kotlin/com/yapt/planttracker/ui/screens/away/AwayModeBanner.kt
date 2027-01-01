@@ -48,8 +48,7 @@ fun AwayModeBanner(
         AwayModeBannerContent(
             it,
             onImBack = { viewModel.imBack() },
-            onPlanVisit = navigation.onPlanVisit,
-            onBeforeYouLeave = navigation.onBeforeYouLeave,
+            navigation = navigation,
             onConfirmVisit = { id -> confirmVisitViewModel?.open(id) }
         )
     }
@@ -59,12 +58,11 @@ fun AwayModeBanner(
 internal fun AwayModeBannerContent(
     state: AwayModeUiState,
     onImBack: () -> Unit,
-    onPlanVisit: () -> Unit = {},
-    onBeforeYouLeave: () -> Unit = {},
+    navigation: AwayModeNavigation = AwayModeNavigation(),
     onConfirmVisit: (visitId: Long) -> Unit = {}
 ) {
     Column {
-        AwayTripBanner(state, onImBack, onPlanVisit, onBeforeYouLeave)
+        AwayTripBanner(state, onImBack, navigation)
         VisitsToConfirmPrompt(state, onConfirmVisit)
     }
 }
@@ -108,13 +106,11 @@ private fun VisitsToConfirmPrompt(state: AwayModeUiState, onConfirmVisit: (visit
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AwayTripBanner(
     state: AwayModeUiState,
     onImBack: () -> Unit,
-    onPlanVisit: () -> Unit,
-    onBeforeYouLeave: () -> Unit
+    navigation: AwayModeNavigation
 ) {
     if (!state.showsBanner) return
     val status = state.status
@@ -153,17 +149,35 @@ private fun AwayTripBanner(
                         .semantics { stateDescription = stateText }
                 )
             }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                if (status is AwayTripStatus.Away) {
-                    TextButton(onClick = onPlanVisit) { Text(stringResource(R.string.away_action_plan_visit)) }
-                    TextButton(onClick = onImBack) { Text(stringResource(R.string.away_action_back)) }
-                }
-                if (state.canOpenBeforeYouLeave) {
-                    TextButton(onClick = onBeforeYouLeave) { Text(stringResource(R.string.away_action_before_leave)) }
-                }
+            AwayTripBannerActions(state, onImBack, navigation)
+        }
+    }
+}
+
+/** A trip nobody waters gets its plan instead of the sitter actions (product ADR-0091). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AwayTripBannerActions(
+    state: AwayModeUiState,
+    onImBack: () -> Unit,
+    navigation: AwayModeNavigation
+) {
+    val away = state.status is AwayTripStatus.Away
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        if (state.isNobodyTrip) {
+            TextButton(onClick = navigation.onTripPlan) { Text(stringResource(R.string.away_action_trip_plan)) }
+        } else if (away) {
+            TextButton(onClick = navigation.onPlanVisit) { Text(stringResource(R.string.away_action_plan_visit)) }
+        }
+        if (away) {
+            TextButton(onClick = onImBack) { Text(stringResource(R.string.away_action_back)) }
+        }
+        if (!state.isNobodyTrip && state.canOpenBeforeYouLeave) {
+            TextButton(onClick = navigation.onBeforeYouLeave) {
+                Text(stringResource(R.string.away_action_before_leave))
             }
         }
     }
