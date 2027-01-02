@@ -144,6 +144,60 @@ class QuickLogUseCaseAwayTest {
         }
     }
 
+    // 17-day plant, 4-day trip inside the gap, watered after 12 days (product ADR-0093).
+    private fun reportedCase(liquid: Boolean = false): Pair<Plant, Long> {
+        val plant = monstera.copy(wateringIntervalDays = 17, useLiquidFertilizer = liquid)
+        val loggedAt = millisAt(2026, 6, 13)
+        coEvery { awayPeriodRepo.getAll() } returns listOf(
+            AwayPeriod(id = 2L, firstDay = LocalDate.of(2026, 6, 4), lastDay = LocalDate.of(2026, 6, 7))
+        )
+        every { plantRepo.getPlantById(1L) } returns flowOf(plant)
+        lastWateringWas(loggedAt, millisAt(2026, 6, 1))
+        return plant to loggedAt
+    }
+
+    @Test
+    fun `an early watering the plant needed across a trip is saved and learns`() = runTest {
+        val (plant, loggedAt) = reportedCase()
+
+        useCase.quickWaterWithReason(plant, WateringReason.PLANT_NEEDED_IT, loggedAt = loggedAt)
+
+        coVerify { careLogRepo.addLog(match { it.wateringFeedback == WateringFeedback.TOO_LATE }) }
+        coVerify(exactly = 1) {
+            wateringAdjustmentRepo.addAdjustment(
+                match { it.trigger == WateringAdjustmentTrigger.WATER_TOO_LATE && it.afterIntervalDays < 17 }
+            )
+        }
+    }
+
+    @Test
+    fun `just my timing across a trip moves nothing`() = runTest {
+        val (plant, loggedAt) = reportedCase()
+
+        useCase.quickWaterWithReason(plant, WateringReason.JUST_MY_TIMING, loggedAt = loggedAt)
+
+        verifyNoPlantRowWrite(plantRepo)
+        coVerify(exactly = 1) {
+            wateringAdjustmentRepo.addAdjustment(match { it.trigger == WateringAdjustmentTrigger.AWAY_EXCLUDED })
+        }
+    }
+
+    @Test
+    fun `a liquid-fertilizer paired watering the plant needed learns too`() = runTest {
+        val (plant, loggedAt) = reportedCase(liquid = true)
+
+        useCase.quickLiquidFertilizeWithReason(plant, WateringReason.PLANT_NEEDED_IT, loggedAt = loggedAt)
+
+        coVerify {
+            careLogRepo.addLog(
+                match { it.careType == CareType.WATER && it.wateringFeedback == WateringFeedback.TOO_LATE }
+            )
+        }
+        coVerify(exactly = 1) {
+            wateringAdjustmentRepo.addAdjustment(match { it.trigger == WateringAdjustmentTrigger.WATER_TOO_LATE })
+        }
+    }
+
     @Test
     fun `the first watering after the trip keeps its explicit feedback and learns`() = runTest {
         val loggedAt = millisAt(2026, 7, 23)

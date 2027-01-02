@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -30,6 +32,7 @@ import com.yapt.planttracker.domain.model.AwayPeriodWithVisits
 import com.yapt.planttracker.domain.model.SitterVisit
 import com.yapt.planttracker.domain.model.SitterVisitPlant
 import com.yapt.planttracker.domain.model.SitterVisitState
+import com.yapt.planttracker.domain.model.WateredBy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,8 +53,13 @@ class AwayModeSettingsSectionTest {
     private var cancelCalls = 0
     private var imBackCalls = 0
 
+    private val savedChoices = mutableListOf<WateredBy>()
+
     private val actions = AwayModeActions(
-        onSave = { first, last, id -> saves += Triple(first, last, id) },
+        onSave = { first, last, id, wateredBy ->
+            saves += Triple(first, last, id)
+            savedChoices += wateredBy
+        },
         onCancelTrip = { cancelCalls++ },
         onImBack = { imBackCalls++ },
         onDeleteVisit = { deletedVisits += it }
@@ -64,7 +72,8 @@ class AwayModeSettingsSectionTest {
         onSitterRhythm = { opened += "rhythm" },
         onBeforeYouLeave = { opened += "before" },
         onPlanVisit = { opened += "plan" },
-        onEditVisit = { editedDays += it }
+        onEditVisit = { editedDays += it },
+        onTripPlan = { opened += "tripPlan" }
     )
     private val editedDays = mutableListOf<LocalDate>()
     private val deletedVisits = mutableListOf<Long>()
@@ -86,7 +95,7 @@ class AwayModeSettingsSectionTest {
 
         composeTestRule.onNodeWithText("Away mode").assertIsDisplayed()
         composeTestRule.onNodeWithText("No trip planned").assert(hasStateDescription("No trip"))
-        composeTestRule.onNodeWithText("Edit dates").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Edit trip").assertDoesNotExist()
         composeTestRule.onNodeWithText("Plan a trip").assertIsDisplayed()
     }
 
@@ -106,7 +115,7 @@ class AwayModeSettingsSectionTest {
 
         composeTestRule.onNodeWithText("Oct 20 – Oct 30 · reminders resume Oct 31")
             .assert(hasStateDescription("Trip planned"))
-        composeTestRule.onNodeWithText("Edit dates").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Edit trip").assertIsDisplayed()
         composeTestRule.onNodeWithText("I'm back").assertDoesNotExist()
 
         composeTestRule.onNodeWithText("Cancel trip").performClick()
@@ -131,7 +140,7 @@ class AwayModeSettingsSectionTest {
     fun editingAnActiveTripPreselectsItsDatesAndSavesThemUnderTheTripId() {
         setSection(listOf(trip(LocalDate.of(today.year, 10, 10), LocalDate.of(today.year, 10, 21))))
 
-        composeTestRule.onNodeWithText("Edit dates").performClick()
+        composeTestRule.onNodeWithText("Edit trip").performClick()
         composeTestRule.onNodeWithText("Save").assertIsEnabled().performClick()
 
         assertEquals(
@@ -147,7 +156,10 @@ class AwayModeSettingsSectionTest {
                 editingId = editingId,
                 initialRange = first to last,
                 onDismiss = {},
-                onSave = { f, l -> saves += Triple(f, l, editingId) }
+                onSave = { f, l, wateredBy ->
+                    saves += Triple(f, l, editingId)
+                    savedChoices += wateredBy
+                }
             )
         }
     }
@@ -425,4 +437,60 @@ class AwayModeSettingsSectionTest {
     }
 
     private fun hasTextContaining(text: String) = hasText(text, substring = true)
+
+    private fun nobodyTrip(first: LocalDate, last: LocalDate) =
+        trip(first, last).copy(wateredBy = WateredBy.NOBODY)
+
+    @Test
+    fun aNewTripPreselectsNobodyAndSavesTheChosenAnswer() {
+        showSheet(emptyList(), today.plusDays(3), today.plusDays(9))
+
+        composeTestRule.onNodeWithText("Who waters?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Nobody").assertIsSelected()
+        composeTestRule.onNodeWithText("A sitter").assertIsNotSelected().performClick().assertIsSelected()
+        composeTestRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(WateredBy.SITTER), savedChoices)
+    }
+
+    @Test
+    fun editingPreselectsTheTripsOwnChoiceOverTheLastOne() {
+        val newer = trip(today.minusDays(30), today.minusDays(20)).copy(id = 8L, createdAt = 9L)
+        val edited = nobodyTrip(today.plusDays(3), today.plusDays(9)).copy(createdAt = 1L)
+        showSheet(listOf(newer, edited), edited.firstDay, edited.lastDay, editingId = edited.id)
+
+        composeTestRule.onNodeWithText("Nobody").assertIsSelected()
+        composeTestRule.onNodeWithText("A sitter").assertIsNotSelected()
+    }
+
+    @Test
+    fun aNewTripPreselectsTheLastTripsChoice() {
+        val past = trip(today.minusDays(30), today.minusDays(20))
+        showSheet(listOf(past), today.plusDays(3), today.plusDays(9))
+
+        composeTestRule.onNodeWithText("A sitter").assertIsSelected()
+    }
+
+    @Test
+    fun anUpcomingTripNobodyWatersOffersThePlanAndNoSitterActions() {
+        setSection(listOf(nobodyTrip(today.plusDays(30), today.plusDays(40))))
+
+        composeTestRule.onNodeWithText("Nobody is watering").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Edit trip").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cancel trip").assertIsDisplayed()
+        composeTestRule.onNodeWithText("sitter", substring = true, ignoreCase = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Before you leave").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Trip plan").performScrollTo().performClick()
+
+        assertEquals(listOf("tripPlan"), opened)
+    }
+
+    @Test
+    fun whileAwayATripNobodyWatersOffersImBackAndThePlan() {
+        setSection(listOf(nobodyTrip(today.minusDays(2), today.plusDays(5))))
+
+        composeTestRule.onNodeWithText("I'm back").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Trip plan").assertIsDisplayed()
+        composeTestRule.onNodeWithText("sitter", substring = true, ignoreCase = true).assertDoesNotExist()
+    }
 }

@@ -109,6 +109,13 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    lint {
+        // Every English string needs a German entry (or translatable="false"), and values-de may
+        // not carry keys the default locale lacks (#1005). MissingTranslation is pinned to error
+        // explicitly so a future lint default change can't silently relax the gate.
+        error += setOf("MissingTranslation", "ExtraTranslation")
+    }
+
     packaging {
         resources {
             excludes += setOf(
@@ -180,7 +187,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
@@ -212,7 +219,7 @@ dependencies {
     implementation("androidx.glance:glance-appwidget:1.2.0")
     implementation("androidx.glance:glance-material3:1.2.0")
 
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
 
@@ -222,7 +229,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
     testImplementation("androidx.room:room-testing:2.8.5")
@@ -238,7 +245,7 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.navigation:navigation-testing:2.10.2")
-    androidTestImplementation("io.mockk:mockk-android:1.14.12")
+    androidTestImplementation("io.mockk:mockk-android:1.14.13")
     androidTestImplementation("androidx.datastore:datastore-preferences-core:1.3.0")
 
     detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8")

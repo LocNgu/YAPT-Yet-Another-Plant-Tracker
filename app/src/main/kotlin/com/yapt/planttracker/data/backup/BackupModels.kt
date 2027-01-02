@@ -125,7 +125,8 @@ data class BackupAwayPeriod(
     val lastDay: String,
     val visitEveryDays: Int? = null,
     val createdAt: Long,
-    val visits: List<BackupSitterVisit> = emptyList()
+    val visits: List<BackupSitterVisit> = emptyList(),
+    val wateredBy: String = "SITTER"
 )
 
 @Serializable

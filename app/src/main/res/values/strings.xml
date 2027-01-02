@@ -923,7 +923,7 @@
     <string name="interval_auto_applied_snackbar">Watering interval updated to %1$d days</string>
     <!-- Away mode (#898, product ADR-0065) -->
     <string name="away_section_title">Away mode</string>
-    <string name="away_section_intro">Pause reminders while you travel. Days you are away also stay out of how YAPT learns each plant\'s watering interval.</string>
+    <string name="away_section_intro">Pause reminders while you travel. Waterings around a trip don\'t change a plant\'s watering interval, unless you say the plant needed water sooner.</string>
     <string name="away_row_title">Trip</string>
     <string name="away_status_none">No trip planned</string>
     <string name="away_status_planned">%1$s – %2$s · reminders resume %3$s</string>
@@ -932,10 +932,20 @@
     <string name="away_state_planned">Trip planned</string>
     <string name="away_state_away">Away</string>
     <string name="away_action_plan">Plan a trip</string>
-    <string name="away_action_edit">Edit dates</string>
+    <string name="away_action_edit">Edit trip</string>
     <string name="away_action_cancel">Cancel trip</string>
     <string name="away_action_back">I\'m back</string>
     <string name="away_sheet_save">Save</string>
+    <string name="away_watered_by_title">Who waters?</string>
+    <string name="away_watered_by_sitter">A sitter</string>
+    <string name="away_watered_by_nobody">Nobody</string>
+    <string name="away_nobody_watering">Nobody is watering</string>
+    <string name="away_action_trip_plan">Trip plan</string>
+    <string name="away_visits_removed_both">%1$s. %2$s</string>
+    <plurals name="away_planned_visits_removed">
+        <item quantity="one">Removed %1$d planned sitter visit</item>
+        <item quantity="other">Removed %1$d planned sitter visits</item>
+    </plurals>
     <string name="away_error_first_after_last">The first day can\'t be after the last day.</string>
     <string name="away_error_ends_in_past">The last day can\'t be in the past.</string>
     <string name="away_error_too_long">A trip can last at most %1$d days.</string>
@@ -1021,6 +1031,18 @@
         <item quantity="other">%d were already watered today</item>
     </plurals>
     <string name="before_leave_logged_with_skipped">%1$s · %2$s</string>
+
+    <string name="trip_plan_title">Trip plan</string>
+    <string name="trip_plan_no_trip">There is no trip to plan right now.</string>
+    <string name="trip_plan_before_heading">Before you leave</string>
+    <string name="trip_plan_back_heading">When you\'re back</string>
+    <string name="trip_plan_preview">You can tick and log these on your last day at home, %1$s.</string>
+    <string name="trip_plan_water_by_last_day">Water by your last day</string>
+    <string name="trip_plan_check_soil_hint">Water only if the soil is dry.</string>
+    <string name="trip_plan_may_run_dry">May run dry</string>
+    <string name="trip_plan_may_run_dry_hint">These wait at least half again longer than usual, even if watered on your last day.</string>
+    <string name="trip_plan_nothing_before">Nothing to water before you leave.</string>
+    <string name="trip_plan_nothing_back">Nothing is due by %1$s.</string>
 
     <string name="sitter_plan_title">Plan a sitter visit</string>
     <string name="sitter_plan_no_trip">Plan a trip first, then plan the sitter\'s visits here.</string>
@@ -1192,6 +1214,16 @@
     <string name="add_plant_discard_message">What you entered so far will be lost.</string>
     <string name="add_plant_discard_confirm">Discard</string>
     <string name="add_plant_discard_keep_editing">Keep editing</string>
+    <!-- Due-date countdown on plant cards and custom reminders (#1005) -->
+    <string name="countdown_due_today">Due today</string>
+    <plurals name="countdown_overdue_by_days">
+        <item quantity="one">Overdue by %1$d day</item>
+        <item quantity="other">Overdue by %1$d days</item>
+    </plurals>
+    <plurals name="countdown_in_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
     <!-- Care home-screen widget (#923, product ADR-0088) -->
     <string name="widget_care_label">YAPT Care</string>
     <string name="widget_care_description">Plants to water now, and tomorrow\'s watering</string>

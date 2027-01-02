@@ -100,6 +100,25 @@ class AwayPeriodBackupTest {
     }
 
     @Test
+    fun `who waters round-trips`() {
+        val periods = listOf(
+            AwayPeriodEntity(1L, epoch("2026-10-10"), epoch("2026-10-20"), null, 5L, wateredBy = "NOBODY")
+        )
+
+        val exported = buildBackupAwayPeriods(periods, emptyList(), emptyList())
+
+        assertEquals("NOBODY", exported.single().wateredBy)
+        assertEquals(periods, exported.toRestoredAwayData(emptySet()).periods)
+    }
+
+    @Test
+    fun `an unknown who-waters value restores as a sitter`() {
+        val period = trip().copy(wateredBy = "A_ROBOT")
+
+        assertEquals("SITTER", listOf(period).toRestoredAwayData(emptySet()).periods.single().wateredBy)
+    }
+
+    @Test
     fun `no trips restore as nothing`() {
         val restored = emptyList<BackupAwayPeriod>().toRestoredAwayData(setOf(1L))
 

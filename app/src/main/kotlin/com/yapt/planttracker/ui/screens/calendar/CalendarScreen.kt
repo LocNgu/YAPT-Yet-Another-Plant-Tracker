@@ -75,6 +75,7 @@ import com.yapt.planttracker.ui.components.PlantPhoto
 import com.yapt.planttracker.ui.components.QuickLogButtons
 import com.yapt.planttracker.ui.components.WateringReasonBottomSheet
 import com.yapt.planttracker.ui.components.rememberCameraPhotoState
+import com.yapt.planttracker.util.DateUtils
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -326,7 +327,9 @@ private fun CalendarMonthHeader(
             )
         }
         Text(
-            text = visibleYearMonth.atDay(1).format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)),
+            text = visibleYearMonth.atDay(1).format(
+                DateTimeFormatter.ofPattern(DateUtils.localizedPattern("yMMMM", locale), locale)
+            ),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -415,7 +418,7 @@ private fun CalendarDaySheet(
             val title = if (day == today) {
                 stringResource(R.string.date_group_today)
             } else {
-                day.format(DateTimeFormatter.ofPattern("EEEE, MMM d", locale))
+                day.format(DateTimeFormatter.ofPattern(DateUtils.localizedPattern("EEEEMMMd", locale), locale))
             }
             Text(
                 text = title,
@@ -548,12 +551,10 @@ private fun CalendarDayPlantRow(
  * #586 fast path, mirroring `PlantDetailScreen`'s helper of the same name: only an *off-schedule*
  * watering asks why, so an on-schedule tap logs straight through with no reason
  * ([PlantCareStatus.isWateringOnSchedule], product ADR-0030). A gap that overlaps the plant's
- * dormancy window ([PlantCareStatus.isWateringGapDormancySpanning], #699/#761, product ADR-0044) or
- * an away trip ([PlantCareStatus.isWateringGapAwaySpanning], #897, product ADR-0065) skips
- * the prompt too, via [PlantCareStatus.skipsWateringReasonPrompt], for the same reason
- * `PlantDetailScreen`'s `requestWater` does — the question is
- * incoherent for a plant that was asleep, and a persisted answer could poison a later
- * `correctionStreak()` window even though the observation itself is excluded from base learning.
+ * dormancy window ([PlantCareStatus.isWateringGapDormancySpanning], #699/#761, product ADR-0044), or a
+ * long one that overlaps an away trip (product ADR-0093), skips the prompt too, via
+ * [PlantCareStatus.skipsWateringReasonPrompt], for the same reason `PlantDetailScreen`'s `requestWater`
+ * does — no answer could count, and a persisted one could poison a later `correctionStreak()` window.
  */
 private fun requestWater(
     status: PlantCareStatus,

@@ -15,8 +15,11 @@ object WhatsNewContent {
         versionCode = 0,
         versionName = "Unreleased",
         added = listOf(
-            "Collection insights in Settings shows plants watered late, recent care and ongoing plant issues"
-        )
+            "Collection insights in Settings shows plants watered late, recent care and ongoing plant issues",
+            "A trip can now have nobody watering, with a plan for before you leave and when you're back",
+            "YAPT now speaks German: set your phone to German to use it"
+        ),
+        fixed = listOf("A plant that dries out early around a trip can now shorten its watering interval.")
     )
 
     // Released entries only, newest first — promoted from `unreleased` at release-cut. 0.20.0 and older
