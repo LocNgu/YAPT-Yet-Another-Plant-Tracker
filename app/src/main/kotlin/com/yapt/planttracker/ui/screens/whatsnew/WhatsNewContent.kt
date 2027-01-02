@@ -15,6 +15,7 @@ object WhatsNewContent {
         versionCode = 0,
         versionName = "Unreleased",
         added = listOf(
+            "Collection insights in Settings shows plants watered late, recent care and ongoing plant issues",
             "A trip can now have nobody watering, with a plan for before you leave and when you're back",
             "YAPT now speaks German: set your phone to German to use it"
         ),

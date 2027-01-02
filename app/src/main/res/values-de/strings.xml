@@ -617,6 +617,31 @@
         <item quantity="other">%d Pflanzen seit 3+ Jahren nicht umgetopft</item>
     </plurals>
 
+    <!-- Collection insights (#1004, product ADR-0092) -->
+    <string name="collection_insights_title">Sammlung im Blick</string>
+    <string name="collection_insights_settings_subtitle">Finde Pflanzen, die mehr Aufmerksamkeit brauchen</string>
+    <string name="collection_insights_no_plants">Noch keine Pflanzen. Füge eine Pflanze hinzu, um mehr über deine Sammlung zu erfahren.</string>
+    <string name="collection_insights_window_note">Basiert auf den letzten 30 Tagen</string>
+    <string name="collection_insights_late_title">Oft später gegossen</string>
+    <string name="collection_insights_late_hint">Diese Pflanzen hast du mindestens zweimal später gegossen, als ihr Intervall vorsieht. Öffne eine, um ihr Intervall zu verlängern.</string>
+    <string name="collection_insights_late_empty">Keine Pflanze wurde mehr als einmal später gegossen. Hier gibt es nichts zu tun.</string>
+    <plurals name="collection_insights_late_count">
+        <item quantity="one">%d-mal später gegossen</item>
+        <item quantity="other">%d-mal später gegossen</item>
+    </plurals>
+    <string name="collection_insights_care_title">Erledigte Pflege</string>
+    <string name="collection_insights_care_empty">In den letzten 30 Tagen wurde keine Pflege eingetragen. Hier gibt es nichts zu tun.</string>
+    <string name="collection_insights_care_count">%1$s: %2$d</string>
+    <string name="collection_insights_issues_title">Aktive Probleme</string>
+    <string name="collection_insights_issues_hint">Öffne eine Pflanze, um ihre Probleme zu sehen und als gelöst zu markieren.</string>
+    <string name="collection_insights_issues_empty">Keine aktiven Probleme. Hier gibt es nichts zu tun.</string>
+    <string name="collection_insights_issue_started_today">Besteht seit heute</string>
+    <plurals name="collection_insights_issue_days">
+        <item quantity="one">Besteht seit %d Tag</item>
+        <item quantity="other">Besteht seit %d Tagen</item>
+    </plurals>
+    <string name="collection_insights_issue_row">%1$s · %2$s</string>
+
     <!-- Watering overview (#901, product ADR-0064) -->
     <string name="watering_overview_title">Gieß-Übersicht</string>
     <string name="watering_overview_settings_subtitle">Schau, wie oft jede Pflanze Wasser braucht</string>
